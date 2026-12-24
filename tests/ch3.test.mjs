@@ -71,7 +71,9 @@ browserTest('3章：前の段階が終わっていないと、直接開いても
 
 browserTest('3章：写真は数秒後に一度だけ切り替わる', async (page) => {
   await startBefore(page, 'doc');
-  await page.clock.install();
+  // 読み込みの間に進まないように、時計を止めてから開く
+  await page.clock.install({ time: new Date('2026-12-24T10:00:00') });
+  await page.clock.pauseAt(new Date('2026-12-24T10:01:00'));
   await page.goto('lab.html');
   const on = () => page.locator('.other').evaluate((e) => e.classList.contains('on'));
   await page.clock.runFor(3900);
