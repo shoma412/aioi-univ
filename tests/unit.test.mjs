@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { STEP_IDS, cleanProgress, has, isOpen, mark, newProgress, nextStep } from '../js/core/flow.js';
+import { cleanProgress, has, isOpen, mark, newProgress, nextStep, passTo, STEP_IDS } from '../js/core/flow.js';
 import { HINT_AFTER, readHints, tick, unreadCount } from '../js/core/hints.js';
 import { cleanMemory } from '../js/core/memory.js';
 import { englishNewsFor, newsFor, searchUnlisted } from '../js/core/newsfeed.js';
@@ -70,6 +70,21 @@ test('増える投稿：約4～5分で1件だけ増え、読むと未読が消�
   readHints(p);
   assert.equal(unreadCount(p), 0);
   assert.equal(p.read.length, 1);
+});
+
+test('増える投稿：名簿の操作で止まったときにも1件増える', () => {
+  const p = { ...newProgress(), flags: STEP_IDS.slice(0, STEP_IDS.indexOf('observe')) };
+  tick(p, HINT_AFTER);
+  assert.deepEqual(p.hints, ['c4a']);
+});
+
+test('進行：前の段階をまとめて終わらせる', () => {
+  const p = newProgress();
+  passTo(p, 'roster');
+  assert.deepEqual(p.flags, STEP_IDS.slice(0, STEP_IDS.indexOf('roster')));
+  const later = { ...newProgress(), term: 8 };
+  passTo(later, 'roster');
+  assert.deepEqual(later.flags, []);
 });
 
 test('増える投稿：文章のない段階では何も増えない', () => {

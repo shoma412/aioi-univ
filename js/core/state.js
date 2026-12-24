@@ -24,6 +24,11 @@ export const shows = (id) => flow.shows(progress(), id);
 export const isOpen = (id) => flow.isOpen(progress(), id);
 export const mark = (id) => update((p) => flow.mark(p, id));
 
+// 前にも最後まで進んだことがあれば、前の段階を省く
+export function skipTo(id) {
+  if (memory().laps > 0 && !isOpen(id)) update((p) => flow.passTo(p, id));
+}
+
 const entry = () => performance.getEntriesByType('navigation')[0]?.type;
 
 export const isReload = () => entry() === 'reload';

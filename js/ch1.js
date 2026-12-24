@@ -4,7 +4,7 @@ import { genericPage, rows } from './core/generic.js';
 import { mySubjects, term } from './core/lap.js';
 import { url } from './core/links.js';
 import { boot, lang, render } from './core/shell.js';
-import { has, isOpen, mark } from './core/state.js';
+import { has, isOpen, mark, skipTo } from './core/state.js';
 import { normalizeNumber } from './core/text.js';
 
 function login() {
@@ -13,7 +13,9 @@ function login() {
   const error = h('p', { class: 'error', role: 'alert' });
   const send = (e) => {
     e.preventDefault();
-    if (normalizeNumber(input.value) === term().id && isOpen('login')) {
+    const right = normalizeNumber(input.value) === term().id;
+    if (right) skipTo('login');
+    if (right && isOpen('login')) {
       mark('login');
       registered();
       window.scrollTo(0, 0);

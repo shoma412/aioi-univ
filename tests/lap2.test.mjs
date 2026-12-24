@@ -153,3 +153,43 @@ browserTest('2周目：前の周の時間が分からないときと、前の周
   const [, end] = await ending({ last: { v: 1, flags: STEP_IDS, active: 60000 } });
   assert.match(end, /^第8期　観察中前回　00:01:00今回　00:01:3\d$/);
 });
+
+browserTest('2周目：前にも最後まで進んだ人は、確かめ直さずに番号とアドレスを使える', async (page) => {
+  const begin = (laps) => page.evaluate((n) => {
+    localStorage.removeItem('aioi-univ.progress');
+    localStorage.setItem('aioi-univ.memory', JSON.stringify({ v: 1, laps: n, word: '' }));
+  }, laps);
+  const enter = async (id) => {
+    await page.goto('login.html');
+    await page.fill('#student-id', id);
+    await page.click('.entry button');
+  };
+  await page.goto('index.html');
+  await begin(0);
+  await enter('26-07-118');
+  assert.equal(await page.textContent('.error'), '該当する記録は見つかりません。');
+
+  await begin(1);
+  for (const path of ['subject.html?term=kouki', 'roster.html?subject=kansatsu']) {
+    await page.goto(path);
+    assert.match(await main(page), /ページが表示できません/, path);
+  }
+  await enter('26-06-118');
+  assert.equal(await page.textContent('.error'), '該当する記録は見つかりません。');
+  assert.deepEqual((await saved(page))?.flags ?? [], []);
+  await enter('26-07-118');
+  await page.waitForSelector('h1:text("履修登録内容")');
+  await page.goto('subject.html?term=kouki');
+  await page.click('main a:has-text("受講者名簿を見る")');
+  await page.waitForSelector('.roster');
+  assert.deepEqual((await saved(page)).flags, STEP_IDS.slice(0, STEP_IDS.indexOf('window')));
+  // その先は、これまでと同じ順に進む
+  await page.goto('lab.html');
+  assert.match(await main(page), /あなたは、まだそれを知らないはずです/);
+
+  await begin(1);
+  await enter('26-07-118');
+  await page.waitForSelector('h1:text("履修登録内容")');
+  await page.goto('roster.html?subject=kansatsu');
+  await page.waitForSelector('.roster');
+});

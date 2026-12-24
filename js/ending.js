@@ -34,10 +34,10 @@ export function finalRecord() {
     rows([['対象', '日向 律'], ['行動記録', actions(p).map((line) => h('p', {}, line))],
       ['経過時間', clock(seconds)], ['他者の助言を参照', `${p.read.length}回`], ['備考', REMARK]]),
     button('この記録を共有する', () => go(`share.html?t=${seconds}&h=${p.read.length}`)),
-    !p.ending && h('div', { class: 'question' }, QUESTION.map((line) => h('p', {}, line)),
+    h('div', { class: 'question' }, QUESTION.map((line) => h('p', {}, line)),
       h('div', { class: 'choices' },
         button('確定する', () => { update((x) => { x.ending = 'done'; }); sleep(actions(p)); }),
-        button('確定しない', () => { update((x) => { x.ending = 'stay'; }); go('board.html'); }))),
+        button('確定しない', () => { update((x) => { x.ending = 'stay'; x.posted = false; }); go('board.html'); }))),
   ];
 }
 

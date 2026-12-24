@@ -5,7 +5,7 @@ import { genericPage, notFound, rows } from './core/generic.js';
 import { mySubjects, students } from './core/lap.js';
 import { url } from './core/links.js';
 import { boot, greetOnce, lang, render } from './core/shell.js';
-import { countAddress, has, isOpen, isReload, mark, progress } from './core/state.js';
+import { countAddress, has, isOpen, isReload, mark, progress, skipTo } from './core/state.js';
 import { SUBJECTS } from './data/subjects.js';
 
 const term = () => (params.get('term') ?? '').normalize('NFKC').trim().toLowerCase();
@@ -50,6 +50,7 @@ function subject() {
     return render({ title: '観察実習', crumbs, body: [
       h('h1', {}, '観察実習'), h('p', {}, 'この科目の詳細は準備中です。')] });
   }
+  if (term() === 'kouki') skipTo('roster');
   if (term() === 'kouki' && isOpen('roster')) {
     render({ title: '観察実習', crumbs, body: [
       h('h1', {}, '観察実習（後期）'),
@@ -65,6 +66,7 @@ function subject() {
 function roster() {
   if (lang === 'en') return genericPage('meibo');
   const later = isLater();
+  if (has('login') && params.get('subject') === 'kansatsu') skipTo('roster');
   if (!(later ? has('timetable') : isOpen('roster')) || params.get('subject') !== 'kansatsu') return notFound();
   const list = students();
   // 一度きりの表示

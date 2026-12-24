@@ -101,6 +101,12 @@ export function mark(progress, id) {
   return changed;
 }
 
+// 指定した段階より前を、すべて終わらせる
+export function passTo(progress, id) {
+  if (progress.term !== 7) return;
+  for (const step of STEP_IDS.slice(0, STEP_IDS.indexOf(id))) mark(progress, step);
+}
+
 export function nextStep(progress) {
   return STEP_IDS.find((id) => !has(progress, id)) ?? null;
 }

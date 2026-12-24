@@ -11,6 +11,8 @@ export const HINTS = [
     text: 'あのまとめ、誰が書いたんだろう。読みにくいわ' },
   { id: 'c3', before: ['lablink'], who: '名前なし',
     text: '古いページの文章をコピーしようとしたら、変な行が混ざってた' },
+  { id: 'c4a', before: ['observe'], who: '名前なし',
+    text: '名簿、いつもと違う押し方をしたら何か出た' },
   { id: 'c4', before: ['daishi', 'cover'], who: '名前なし',
     text: '昔の閲覧室では、台紙を上に置いて読む資料があったらしい' },
 ];

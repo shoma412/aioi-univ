@@ -10,6 +10,7 @@ export const END = {
   cut: '第7期の記録は、ここで途切れています。',
   watch: '閲覧者数：2',
   back: '掲示板へ戻る',
+  choose: 'もう一度選ぶ',
   again: '最初から遊ぶ',
   now: '第8期　観察中',
   before: '前回',

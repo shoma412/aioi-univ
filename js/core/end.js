@@ -36,9 +36,10 @@ export function sleep(lines) {
 }
 
 export function stop(askRestart) {
+  const go = (name, href) => button(name, 9.5, () => { location.href = href; });
   cover('night',
     h('div', {}, show('h1', {}, 2, END.stopped), show('p', {}, 4, END.cut), show('p', { class: 'watch' }, 7, END.watch),
-      h('div', { class: 'go' }, button(END.back, 9.5, () => { location.href = 'board.html'; }), button(END.again, 9.5, askRestart))),
+      h('div', { class: 'go' }, go(END.back, 'board.html'), go(END.choose, 'record.html?id=07-118'), button(END.again, 9.5, askRestart))),
     show('p', { class: 'mark' }, 9.5, END.mark));
 }
 

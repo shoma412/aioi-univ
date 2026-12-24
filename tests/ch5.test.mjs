@@ -41,16 +41,38 @@ browserTest('5章：確定しないと、一言を残せる', async (page) => {
   await page.fill('.word input', '<b>またね</b>');
   await page.click('.word button');
   await finishEnd(page);
-  assert.match(await page.textContent('.end'), /^観察は中止されました。第7期の記録は、ここで途切れています。閲覧者数：2掲示板へ戻る最初から遊ぶ藍生大学　第7期　終$/);
+  assert.match(await page.textContent('.end'), /^観察は中止されました。第7期の記録は、ここで途切れています。閲覧者数：2掲示板へ戻るもう一度選ぶ最初から遊ぶ藍生大学　第7期　終$/);
   await page.click('.end button:text-is("掲示板へ戻る")');
   await page.waitForSelector('.word .post');
   assert.match(await page.textContent('.word .post'), /日向 律　12\.24<b>またね<\/b>/);
   await page.reload();
   assert.equal(await page.locator('.word input').count(), 0);
   assert.equal((await memory(page)).word, '<b>またね</b>');
+});
+
+browserTest('5章：確定しなかった後に、もう一度選べる', async (page) => {
+  const leave = async (word) => {
+    await page.click('button:text-is("確定しない")');
+    await page.waitForSelector('.word input');
+    await page.fill('.word input', word);
+    await page.click('.word button');
+    await finishEnd(page);
+    await page.click('.end button:text-is("もう一度選ぶ")');
+    await page.waitForSelector('.question');
+  };
+  await startFrom(page, STEP_IDS, done);
   await page.goto('record.html?id=07-118');
-  assert.equal(await page.locator('.question').count(), 0);
-  assert.equal(await page.locator('main button').count(), 1);
+  await leave('一つめ');
+  await leave('二つめ');
+  assert.equal((await memory(page)).word, '二つめ');
+  assert.equal((await memory(page)).laps, 0);
+  await page.click('button:text-is("確定する")');
+  await finishEnd(page);
+  await page.click('.end button');
+  await page.waitForSelector('#hero');
+  assert.equal((await saved(page)).term, 8);
+  const m = await memory(page);
+  assert.deepEqual([m.laps, m.word, m.last.active], [1, '二つめ', done.active]);
 });
 
 browserTest('5章：終わりの画面の後の掲示板', async (page) => {
