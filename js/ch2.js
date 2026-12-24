@@ -1,11 +1,12 @@
 // 2章の画面
 import { h, params } from './core/dom.js';
 import { firstTime, seenBefore, shake } from './core/effects.js';
+import { finish } from './core/end.js';
 import { genericPage, notFound, rows } from './core/generic.js';
 import { mySubjects } from './core/lap.js';
 import { url } from './core/links.js';
-import { boot, greetOnce, lang, render } from './core/shell.js';
-import { countAddress, has, isOpen, isReload, mark } from './core/state.js';
+import { askRestart, boot, greetOnce, lang, render } from './core/shell.js';
+import { countAddress, has, isOpen, isReload, mark, progress } from './core/state.js';
 import { STUDENTS } from './data/roster.js';
 import { SUBJECTS } from './data/subjects.js';
 
@@ -40,10 +41,13 @@ function subject() {
       rows([['担当', s.teacher], ['曜日・時限', `${s.day}曜${s.slot}限`], ['教室', s.room], ['授業の概要', s.about]]),
     ] });
   }
-  if (term() === 'zenki') {
+  const later = progress().term === 8;
+  if (term() === 'zenki' || (later && term() === 'kouki')) {
     mark('timetable');
-    return render({ title: '観察実習', crumbs, body: [
+    render({ title: '観察実習', crumbs, body: [
       h('h1', {}, '観察実習'), h('p', {}, 'この科目の詳細は準備中です。')] });
+    if (later) finish(askRestart);
+    return undefined;
   }
   if (term() === 'kouki' && isOpen('roster')) {
     render({ title: '観察実習', crumbs, body: [

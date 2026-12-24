@@ -111,7 +111,9 @@ browserTest('通し：最初から遊び、確定して次の学期へ進む', a
   await page.click('.entry button');
   await page.waitForSelector('h1:text("履修登録内容")');
   await page.click('.student a:has-text("時間割")');
-  await page.waitForSelector('.timetable');
+  await page.click('.timetable a:text-is("観察実習")');
+  await finishEnd(page);
+  assert.match(await page.textContent('.end'), /第8期/);
 });
 
 browserTest('通し：保存できない環境でも、確定しない結末まで進める', async (page, context) => {

@@ -53,7 +53,7 @@ browserTest('2周目：確定した後は、新しい学籍番号で時間割ま
   // それ以上は進まない
   await page.goto('news.html');
   assert.doesNotMatch(await page.textContent('.news-list'), /システム不具合/);
-  for (const path of ['news.html?id=101', 'subject.html?term=kouki', 'roster.html?subject=kansatsu']) {
+  for (const path of ['news.html?id=101', 'roster.html?subject=kansatsu']) {
     await page.goto(path);
     assert.match(await main(page), /該当する記録は見つかりません/, path);
   }
@@ -61,8 +61,29 @@ browserTest('2周目：確定した後は、新しい学籍番号で時間割ま
   assert.equal(await page.locator('.lower').count(), 0);
   assert.deepEqual((await saved(page)).flags, ['faculty', 'login', 'timetable']);
 
-  // 最初から遊ぶと、最初の学期に戻る
-  await restart(page);
+  // ほかの科目は普通に開ける
+  await page.goto('subject.html?code=K1');
+  assert.equal(await page.locator('.end').count(), 0);
+
+  // 終わりの画面から最初の学期に戻る。取り消すと画面は残る
+  for (const slot of [0, 1]) {
+    await page.goto('timetable.html');
+    await page.locator('.timetable a:text-is("観察実習")').nth(slot).click();
+    await finishEnd(page);
+    assert.equal(await page.textContent('.end'), '第8期　観察中前回より早い。藍生大学 公式サイト完遊んでくれて、ありがとうございました。最初から遊ぶ');
+    assert.equal(await page.locator('.end .leave').isVisible(), false);
+    assert.deepEqual(await page.locator('.end .last').boundingBox(), { x: 0, y: 0, ...page.viewportSize() });
+  }
+  await page.goto('subject.html?term=kouki');
+  assert.equal(await page.locator('.end').isVisible(), false);
+  assert.match(await main(page), /準備中/);
+  await finishEnd(page);
+  page.once('dialog', (d) => d.dismiss());
+  await page.click('.end button');
+  assert.equal((await saved(page)).term, 8);
+  page.once('dialog', (d) => d.accept());
+  await page.click('.end button');
+  await page.waitForSelector('#hero');
   assert.equal((await saved(page)).term, 7);
   assert.equal(await page.textContent('.visits'), '閲覧者数：1,977');
   await page.goto('login.html?lang=en');
