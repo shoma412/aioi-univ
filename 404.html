@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script>
+// 存在しない深い階層のURLでも、画像などを正しく読み込む
+document.write('<base href="' + (location.hostname.endsWith('.github.io') ? '/' + location.pathname.split('/')[1] + '/' : '/') + '">');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>藍生大学</title>
+<link rel="icon" href="img/emblem.svg">
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/pages.js"></script>
+</head>
+<body data-page="missing">
+<div id="app"></div>
+<noscript>このサイトを見るには、JavaScriptを有効にしてください。</noscript>
+</body>
+</html>

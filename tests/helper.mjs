@@ -1,0 +1,51 @@
+// ブラウザのテストで共通に使う処理。PCに入っている Chrome と Edge を動かす
+import { after, before, test } from 'node:test';
+import { chromium } from 'playwright-core';
+import { serve } from './server.mjs';
+
+const CHANNELS = (process.env.BROWSERS ?? 'chrome,msedge').split(',');
+
+// 1件ごとに新しい保存領域で動かし、画面のエラーがあれば失敗にする。
+// 2つのブラウザは独立しているので同時に動かす
+export function browserTest(name, run) {
+  test(name, { concurrency: CHANNELS.length }, (t) => Promise.all(CHANNELS.map((channel) => t.test(channel, () => inBrowser(channel, run)))));
+}
+
+async function inBrowser(channel, run) {
+  const context = await browsers[channel].newContext({ viewport: { width: 1280, height: 900 }, baseURL: base });
+  const errors = [];
+  context.on('page', (page) => {
+    page.on('pageerror', (e) => errors.push(String(e)));
+    page.on('response', (r) => { if (r.status() >= 400 && !r.url().includes('no-such')) errors.push(`${r.status()} ${r.url()}`); });
+  });
+  try {
+    await run(await context.newPage(), context);
+    if (errors.length) throw new Error(errors.join('\n'));
+  } finally {
+    await context.close();
+  }
+}
+
+const browsers = {};
+let base;
+let server;
+
+before(async () => {
+  server = await serve();
+  base = `http://127.0.0.1:${server.address().port}/`;
+  for (const channel of CHANNELS) browsers[channel] = await chromium.launch({ channel });
+});
+
+after(async () => {
+  for (const b of Object.values(browsers)) await b.close();
+  server.close();
+});
+
+export const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('aioi-univ.progress')));
+
+// 指定した段階まで終わった状態から始める
+export async function startFrom(page, flags) {
+  await page.goto('index.html');
+  await page.evaluate((list) => localStorage.setItem('aioi-univ.progress',
+    JSON.stringify({ v: 1, seen: list, flags: list, idle: 0, active: 0, hints: [], read: [] })), flags);
+}

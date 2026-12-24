@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { STEP_IDS, cleanProgress, has, isOpen, mark, newProgress, nextStep } from '../js/core/flow.js';
+import { HINT_AFTER, readHints, tick, unreadCount } from '../js/core/hints.js';
+import { search } from '../js/core/search.js';
+import { normalize, normalizeNumber } from '../js/core/text.js';
+import { HINTS } from '../js/data/hints.js';
+import { CATEGORIES, NEWS } from '../js/data/news.js';
+import { EN, JA } from '../js/data/pages.js';
+import { FILES } from '../js/data/site.js';
+
+test('進行：順番どおりなら最後まで有効になる', () => {
+  const p = newProgress();
+  for (const id of STEP_IDS) {
+    assert.equal(nextStep(p), id);
+    assert.equal(isOpen(p, id), true);
+    assert.equal(mark(p, id), true);
+  }
+  assert.equal(nextStep(p), null);
+});
+
+test('進行：先に見たものは、前の段階が終わったときに有効になる', () => {
+  const p = newProgress();
+  mark(p, 'office');
+  assert.equal(has(p, 'office'), false);
+  for (const id of ['notice', 'faculty', 'history', 'login']) mark(p, id);
+  assert.equal(has(p, 'office'), false);
+  mark(p, 'timetable');
+  assert.equal(has(p, 'office'), true);
+});
+
+test('進行：同じものを2回見ても、待ち時間は戻らない', () => {
+  const p = newProgress();
+  mark(p, 'history');
+  p.idle = 1000;
+  assert.equal(mark(p, 'history'), false);
+  assert.equal(p.idle, 1000);
+  assert.equal(mark(p, 'faculty'), true);
+  assert.equal(p.idle, 0);
+});
+
+test('進行：壊れた保存データは安全に読み直す', () => {
+  for (const raw of [null, 1, 'x', [], {}, { v: 99, flags: ['login'] }]) assert.deepEqual(cleanProgress(raw), newProgress());
+  const p = cleanProgress({ v: 1, flags: ['history', 'zzz'], seen: 3, idle: 'x', active: -5, hints: [1, 'a', 'a'] });
+  assert.deepEqual(p, { ...newProgress(), flags: ['history'], hints: ['a'] });
+});
+
+test('入力：全角、空白、ハイフンに似た記号をそろえる', () => {
+  assert.equal(normalize('　ＡＢＣ　'), 'ABC');
+  for (const dash of ['-', '－', 'ー', '―', '‐', '‑', '–', '—', '−', 'ｰ', '─']) {
+    assert.equal(normalizeNumber(` １２${dash}３４${dash}５ `), '12-34-5', dash);
+  }
+});
+
+test('増える投稿：約4～5分で1件だけ増え、読むと未読が消える', () => {
+  assert.ok(HINT_AFTER >= 4 * 60000 && HINT_AFTER <= 5 * 60000);
+  const p = newProgress();
+  tick(p, HINT_AFTER - 1);
+  assert.equal(p.hints.length, 0);
+  tick(p, 1);
+  tick(p, HINT_AFTER * 3);
+  assert.equal(p.hints.length, 1);
+  assert.equal(unreadCount(p), 1);
+  readHints(p);
+  assert.equal(unreadCount(p), 0);
+  assert.equal(p.read.length, 1);
+});
+
+test('増える投稿：文章のない段階では何も増えない', () => {
+  const quiet = STEP_IDS.filter((id) => !HINTS.some((x) => x.before.includes(id)));
+  assert.ok(quiet.includes('record6'));
+  for (const id of quiet) {
+    const p = newProgress();
+    p.flags = STEP_IDS.slice(0, STEP_IDS.indexOf(id));
+    tick(p, HINT_AFTER * 2);
+    assert.equal(p.hints.length, 0, id);
+  }
+});
+
+test('経過時間：最後の段階の後は進まない', () => {
+  const p = newProgress();
+  tick(p, 1000);
+  assert.equal(p.active, 1000);
+  p.flags = [...STEP_IDS];
+  tick(p, 1000);
+  assert.equal(p.active, 1000);
+});
+
+test('検索：題名の一部で見つかり、全角と半角を区別しない', () => {
+  const items = [{ title: '図書館' }, { title: 'About Us' }, { title: '第2講義棟' }];
+  assert.equal(search(items, ' 図書 ').length, 1);
+  assert.equal(search(items, 'ａｂｏｕｔ').length, 1);
+  assert.equal(search(items, '第２').length, 1);
+  assert.equal(search(items, '  ').length, 0);
+});
+
+test('お知らせ：100件、新しい順、題名は40文字以内', () => {
+  assert.equal(NEWS.length, 100);
+  assert.equal(new Set(NEWS.map((n) => n.id)).size, 100);
+  const key = (d) => d.split('.').reduce((m, x) => m * 100 + Number(x), 0);
+  NEWS.forEach((n, i) => {
+    assert.ok([...n.title].length <= 40, n.title);
+    assert.ok(n.body.length > 0 && n.en, n.title);
+    assert.ok(CATEGORIES.some(([ja]) => ja === n.cat), n.cat);
+    if (i) assert.ok(key(NEWS[i - 1].date) >= key(n.date), n.date);
+  });
+  assert.ok(key(NEWS[0].date) <= 1224);
+});
+
+// 2～5ページ目の題名が承認されて差し替わるまでは、参考の結果として扱う
+test('お知らせ：分類の比率', { todo: '題名の案の承認待ち' }, () => {
+  const want = { 教務: 25, 学生生活: 20, お知らせ: 20, 施設: 10, 就職: 10, 研究: 5, 入試: 5, 国際: 5 };
+  const count = {};
+  for (const n of NEWS) count[n.cat] = (count[n.cat] ?? 0) + 1;
+  assert.deepEqual(count, want);
+});
+
+test('一般ページ：リンク先がすべてある', () => {
+  for (const page of Object.values(JA)) for (const k of page.links) assert.ok(JA[k] || FILES[k], k);
+  for (const page of Object.values(EN)) for (const k of page.links) assert.ok(EN[k] || k === 'news', k);
+});
+
+test('一般ページ：制作用の言葉が残っていない', () => {
+  assert.doesNotMatch(JSON.stringify([JA, EN, NEWS]), /モック|本文は仮|this mock|placeholder/);
+});
