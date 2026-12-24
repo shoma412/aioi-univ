@@ -7,7 +7,7 @@ export const QUESTION = ['この記録を確定しますか。', '確定する�
 export const CLOSED = '次の観察の準備は中止されました。';
 export const WORD = { hint: '次の私へ、一言', send: '残す', max: WORD_MAX };
 export const SHARE = {
-  start: '次の観察を始める',
-  confirm: '保存されている記録を上書きします。よろしいですか？',
-  yes: 'はい',
+  text: (time, count, address) => `経過時間：${time}\n他者の助言を参照：${count}回\n${address}`,
+  done: 'コピーしました。',
+  failed: 'コピーできませんでした。下の文字を選んでコピーしてください。',
 };

@@ -48,11 +48,6 @@ export function updateMemory(change) {
   write(MEMORY, m);
 }
 
-export function hasSave() {
-  const p = progress();
-  return p.seen.length > 0 || p.term !== 7;
-}
-
 // 進み具合だけを消す。最後まで読んだ後なら、次の周として数え、その周の進み具合を残す
 export function restart(term = 7) {
   const last = progress();

@@ -110,15 +110,13 @@ browserTest('5章：確定すると、次の学期が始まる', async (page) =>
   assert.equal(await page.locator('.end .leave').isVisible(), false);
   assert.match(await page.textContent('.end'), /おやすみなさい。今度は、眠れますように。目を覚ます藍生大学　第7期　終$/);
 
-  // 押すまでは終わりの画面のまま。共有ページだけは開ける
+  // 押すまでは終わりの画面のまま
   for (const path of ['record.html?id=07-118', 'index.html', 'board.html']) {
     await page.goto(path);
     await finishEnd(page);
     assert.equal(await page.locator('.end .lines').count(), 0);
     assert.equal(await page.locator('.end button').isVisible(), true);
   }
-  await page.goto('share.html?t=10&h=0');
-  assert.equal(await page.locator('.end').count(), 0);
   await page.goto('index.html');
   assert.equal((await saved(page)).term, 7);
   await finishEnd(page);
@@ -133,30 +131,30 @@ browserTest('5章：確定すると、次の学期が始まる', async (page) =>
   assert.match(await main(page), /あなたは、まだそれを知らないはずです/);
 });
 
-browserTest('共有：値だけが載り、始める前に確かめる', async (page, context) => {
+const COPIED = (page) => `経過時間：01:02:03\n他者の助言を参照：2回\n${new URL('./', page.url()).href}`;
+
+browserTest('共有：時間と回数と入口のアドレスだけをコピーする', async (page, context) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await startFrom(page, STEP_IDS, done);
   await page.goto('record.html?id=07-118');
   await page.click('button:text("この記録を共有する")');
-  await page.waitForURL('**/share.html?t=3723&h=2');
-  const text = await main(page);
-  assert.match(text, /対象07-118経過時間01:02:03他者の助言を参照2回次の観察を始める/);
-  assert.doesNotMatch(text, /掲示板|確定|備考/);
-  await page.click('main button:text("次の観察を始める")');
-  assert.match(await main(page), /保存されている記録を上書きします。よろしいですか？/);
-  assert.equal((await saved(page)).flags.length, STEP_IDS.length);
-  await page.click('main button:text-is("はい")');
+  await page.waitForSelector('.shared pre');
+  assert.match(page.url(), /record\.html/);
+  assert.match(await page.textContent('.shared'), /^コピーしました。/);
+  const text = (await page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n');
+  assert.equal(text, COPIED(page));
+  assert.equal(await page.textContent('.shared pre'), text);
+  // 開くと、いつもの入口に着く
+  await page.goto(text.split('\n').at(-1));
   await page.waitForSelector('#hero');
-  assert.deepEqual((await saved(page)).flags, []);
-  assert.equal((await saved(page)).term, 7);
+});
 
-  // 初めて開いた人は、そのまま始まる
-  await page.evaluate(() => localStorage.clear());
-  await page.goto('share.html?t=59&h=0');
-  assert.match(await main(page), /00:00:59/);
-  await page.click('main button');
-  await page.waitForSelector('#hero');
-  for (const bad of ['share.html', 'share.html?t=-1&h=0', 'share.html?t=10&h=<b>', 'share.html?t=9999999&h=1']) {
-    await page.goto(bad);
-    assert.match(await main(page), /該当する記録は見つかりません/, bad);
-  }
+browserTest('共有：コピーできない環境では、文字を選べるように出す', async (page, context) => {
+  await context.addInitScript(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('blocked')); });
+  await startFrom(page, STEP_IDS, done);
+  await page.goto('record.html?id=07-118');
+  await page.click('button:text("この記録を共有する")');
+  await page.waitForSelector('.shared pre');
+  assert.match(await page.textContent('.shared'), /^コピーできませんでした。/);
+  assert.equal(await page.textContent('.shared pre'), COPIED(page));
 });

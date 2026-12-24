@@ -199,6 +199,7 @@ main p { margin: 0 0 12px; }
 /* 結末 */
 button.button { background: #fff; color: var(--main); padding: 7px 26px; }
 button.button:hover { background: var(--pale); }
+.shared pre { width: fit-content; max-width: 100%; margin: 0; padding: 14px 18px; background: var(--pale); font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
 .question { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 24px; font-size: 17px; }
 .question p { margin: 0; }
 .choices { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px; }

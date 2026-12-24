@@ -118,7 +118,7 @@ export function boot(pages) {
   // 戻るボタンで復元されたときに表示を合わせる
   window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
   const { page } = document.body.dataset;
-  if (progress().ending === 'done' && page !== 'share') {
+  if (progress().ending === 'done') {
     sleep();
     return;
   }
