@@ -120,7 +120,7 @@ function publicDocument() {
     note,
   ] });
   if (firstTime('viewers')) setTimeout(() => { viewers.textContent = '閲覧者数：2'; }, 1500);
-  // 印刷で見える文章は CSS で切り替える。ここでは印刷したことだけを覚える
+  // 表示の切り替えは CSS で行う。ここでは一度きりの記録だけを残す
   window.addEventListener('beforeprint', () => firstTime('print'));
   return undefined;
 }

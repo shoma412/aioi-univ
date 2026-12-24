@@ -1,26 +1,11 @@
 import assert from 'node:assert/strict';
-import { browserTest, saved, startBefore } from './helper.mjs';
+import { browserTest, drag, saved, setHidden, startBefore } from './helper.mjs';
 
 const NOT_FOUND = /該当する記録は見つかりません/;
 const flags = async (page) => (await saved(page)).flags;
 const names = (page) => page.$$eval('.roster td:last-child', (l) => l.filter((x) => x.textContent === '日向 律').length);
 
-async function dragPane(page, dx, dy) {
-  await page.locator('.pane').scrollIntoViewIfNeeded();
-  const box = await page.locator('.pane .bar').boundingBox();
-  await page.mouse.move(box.x + 60, box.y + 10);
-  await page.mouse.down();
-  await page.mouse.move(box.x + 60 + dx, box.y + 10 + dy, { steps: 8 });
-  await page.mouse.up();
-}
-
-// 自動テストのブラウザは裏のタブも「見えている」と答えるので、切り替えを再現する
-async function setHidden(page, hidden) {
-  await page.evaluate((value) => {
-    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (value ? 'hidden' : 'visible') });
-    document.dispatchEvent(new Event('visibilitychange'));
-  }, hidden);
-}
+const dragPane = (page, dx, dy) => drag(page, '.pane .bar', dx, dy);
 
 browserTest('2章：画面の操作だけで最後まで進める', async (page, context) => {
   await startBefore(page, 'timetable');
@@ -91,7 +76,7 @@ browserTest('2章：前の段階が終わっていないと、直接開いても
   assert.match(await page.textContent('main'), NOT_FOUND);
 });
 
-browserTest('2章：小窓を動かすまで、下の投稿は隠れている', async (page) => {
+browserTest('2章：掲示板の下の欄の表示', async (page) => {
   await startBefore(page, 'window');
   for (const width of [1280, 520]) {
     await page.setViewportSize({ width, height: 900 });
@@ -117,7 +102,7 @@ browserTest('2章：小窓を動かすまで、下の投稿は隠れている', 
   assert.equal(await page.getAttribute('.lower a', 'tabindex'), '0');
 });
 
-browserTest('2章：増えた名前は、再読み込みで元に戻る', async (page) => {
+browserTest('2章：名簿の一度きりの表示', async (page) => {
   await startBefore(page, 'acro', { linkAt: '10:20' });
   await page.goto('news.html');
   assert.match(await page.textContent('.news-list'), /後期の時間割を、もう一度公開しました/);

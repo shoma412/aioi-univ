@@ -54,3 +54,22 @@ export async function startFrom(page, flags, more = {}) {
 
 // その段階の直前まで終わった状態から始める
 export const startBefore = (page, id, more) => startFrom(page, STEP_IDS.slice(0, STEP_IDS.indexOf(id)), more);
+
+// 自動テストのブラウザは裏のタブも「見えている」と答えるので、切り替えを再現する
+export async function setHidden(page, hidden) {
+  await page.evaluate((value) => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (value ? 'hidden' : 'visible') });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, hidden);
+}
+
+// 部品をつかんで動かす
+export async function drag(page, handle, dx, dy) {
+  await page.locator(handle).evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  const box = await page.locator(handle).boundingBox();
+  const [x, y] = [box.x + 60, box.y + 10];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx, y + dy, { steps: 8 });
+  await page.mouse.up();
+}

@@ -19,7 +19,7 @@ browserTest('3章：画面の操作だけで最後まで進める', async (page)
   await page.click('.labs .last');
   await page.waitForSelector('.greeting');
 
-  // 図の下の文字は、表示の大きさが2px相当で、選択しても写せない
+  // 図のまわりの表示
   const fine = await page.locator('.fine span').evaluate((e) => ({
     size: parseFloat(getComputedStyle(e, '::after').fontSize) * (e.getBoundingClientRect().width / e.offsetWidth), text: e.textContent }));
   assert.ok(Math.abs(fine.size - 2) < 0.05, String(fine.size));

@@ -61,7 +61,7 @@ function roster() {
   if (lang === 'en') return genericPage('meibo');
   if (!isOpen('roster') || params.get('subject') !== 'kansatsu') return notFound();
   const list = [...STUDENTS];
-  // 増えた行は、一度見た後に再読み込みすると消える
+  // 一度きりの表示
   if (has('log')) {
     const first = firstTime('row');
     if (!first && isReload()) firstTime('row-gone');

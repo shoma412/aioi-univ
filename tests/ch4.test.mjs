@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { browserTest, saved, startBefore } from './helper.mjs';
+import { browserTest, drag, saved, startBefore } from './helper.mjs';
 
 const DENIED = /あなたは、まだそれを知らないはずです。/;
 const ALL = ['action', 'note', 'last'];
@@ -10,14 +10,7 @@ async function tap(page, times) {
   for (let i = 0; i < times; i += 1) await page.click('#emblem');
 }
 
-async function dragCard(page, dx, dy) {
-  await page.locator('.guide').evaluate((e) => e.scrollIntoView());
-  const box = await page.locator('.card-sheet .bar').boundingBox();
-  await page.mouse.move(box.x + 100, box.y + 10);
-  await page.mouse.down();
-  await page.mouse.move(box.x + 100 + dx, box.y + 10 + dy, { steps: 6 });
-  await page.mouse.up();
-}
+const dragCard = (page, dx, dy) => drag(page, '.card-sheet .bar', dx, dy);
 
 browserTest('4章：画面の操作だけで最後まで進める', async (page) => {
   await startBefore(page, 'devtool');
@@ -63,7 +56,6 @@ browserTest('4章：画面の操作だけで最後まで進める', async (page)
   const [card, text] = [await place('.card-sheet .grid'), await place('.guide > .grid')];
   await dragCard(page, text.x - card.x + 9, text.y - card.y - 12);
   assert.ok((await flags(page)).includes('cover'));
-  // 穴から見える文字
   const seen = await page.evaluate(() => {
     const letters = [...document.querySelectorAll('.guide > .grid span')];
     return [...document.querySelectorAll('.card-sheet .hole')].map((hole) => {
@@ -118,7 +110,7 @@ browserTest('4章：前の段階が終わっていないと、直接開いても
   assert.equal(await page.locator('main .links a').count(), 0);
 });
 
-browserTest('4章：項目を隠し直すと、記録からも消える', async (page) => {
+browserTest('4章：項目の表示を元に戻せる', async (page) => {
   await startBefore(page, 'record6', { shown: ALL });
   await page.goto('record.html?id=06-118');
   await tap(page, 3);

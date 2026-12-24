@@ -146,7 +146,7 @@ test('お知らせ：どの段階でも100件で、題名は40文字以内', () 
   }
 });
 
-test('お知らせ：一覧に載らないものは、決まった言葉でだけ見つかる', () => {
+test('お知らせ：一覧とは別に扱うものの検索', () => {
   const p = newProgress();
   assert.equal(searchUnlisted(p, '受講者変更').length, 0);
   p.flags = STEP_IDS.slice(0, 4);

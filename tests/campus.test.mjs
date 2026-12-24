@@ -19,7 +19,7 @@ browserTest('寄り道：ログイン後だけ、学生生活から開ける', a
   assert.equal(await page.locator('main .links a').count(), 0);
 });
 
-browserTest('寄り道：申請書は、印刷したときだけ表示が増える', async (page) => {
+browserTest('寄り道：申請書の画面と印刷', async (page) => {
   await startBefore(page, 'timetable');
   await page.goto('page.html?p=life');
   await page.click('main .links a:has-text("学生証の再発行")');
