@@ -82,18 +82,27 @@ function lab() {
   return undefined;
 }
 
-// 数秒後に一度だけ、写真を切り替える
+// 写真の顔の部分が、画面の中に入っているか
+function faceInView(photo) {
+  const { left, top, width, height } = photo.getBoundingClientRect();
+  return left + width * 0.38 >= 0 && left + width * 0.58 <= window.innerWidth
+    && top + height * 0.1 >= 0 && top + height * 0.47 <= window.innerHeight;
+}
+
+// 見えている時間だけを数え、数秒たったら一度だけ写真を切り替える
 function glance(photo) {
   if (seenBefore('glance')) return;
-  setTimeout(() => {
-    if (document.visibilityState !== 'visible') {
-      document.addEventListener('visibilitychange', () => glance(photo), { once: true });
-      return;
-    }
+  const [step, wait, length] = [100, 3000, 1200];
+  let shown = 0;
+  const timer = setInterval(() => {
+    if (document.visibilityState !== 'visible' || !photo.complete || !faceInView(photo)) return;
+    shown += step;
+    if (shown < wait) return;
+    clearInterval(timer);
     if (!firstTime('glance')) return;
-    photo.classList.add('on');
-    setTimeout(() => photo.classList.remove('on'), 700);
-  }, 4000);
+    photo.parentElement.classList.add('on');
+    setTimeout(() => photo.parentElement.classList.remove('on'), length);
+  }, step);
 }
 
 function publicDocument() {

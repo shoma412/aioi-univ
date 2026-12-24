@@ -69,22 +69,42 @@ browserTest('3章：前の段階が終わっていないと、直接開いても
   assert.equal(await page.locator('main .links a').count(), 1);
 });
 
-browserTest('3章：写真は数秒後に一度だけ切り替わる', async (page) => {
+// 読み込みの間に進まないように、時計を止めてから開く
+async function openLab(page) {
   await startBefore(page, 'doc');
-  // 読み込みの間に進まないように、時計を止めてから開く
   await page.clock.install({ time: new Date('2026-12-24T10:00:00') });
   await page.clock.pauseAt(new Date('2026-12-24T10:01:00'));
   await page.goto('lab.html');
-  const on = () => page.locator('.other').evaluate((e) => e.classList.contains('on'));
-  await page.clock.runFor(3900);
-  assert.equal(await on(), false);
-  await page.clock.runFor(300);
-  assert.equal(await on(), true);
-  await page.clock.runFor(800);
-  assert.equal(await on(), false);
+  await page.locator('.other').evaluate((e) => e.decode());
+}
+const turned = (page) => page.locator('.portrait').evaluate((e) => e.classList.contains('on'));
+
+browserTest('3章：写真は数秒後に一度だけ切り替わる', async (page) => {
+  await openLab(page);
+  await page.clock.runFor(2900);
+  assert.equal(await turned(page), false);
+  await page.clock.runFor(200);
+  assert.equal(await turned(page), true);
+  assert.equal(await page.locator('.other').evaluate((e) => getComputedStyle(e).opacity), '1');
+  assert.equal(await page.locator('.portrait').evaluate((e) => getComputedStyle(e).animationName), 'tremble');
+  await page.clock.runFor(1300);
+  assert.equal(await turned(page), false);
   await page.reload();
-  await page.clock.runFor(4300);
-  assert.equal(await on(), false);
+  await page.clock.runFor(6000);
+  assert.equal(await turned(page), false);
+});
+
+browserTest('3章：写真が見えていない間は、切り替わらずに待つ', async (page) => {
+  await openLab(page);
+  // 大きく拡大したときと同じ広さにする
+  await page.setViewportSize({ width: 256, height: 180 });
+  await page.locator('.fine').evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await page.clock.runFor(20000);
+  assert.equal((await saved(page)).once.includes('glance'), false);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.clock.runFor(3100);
+  assert.equal(await turned(page), true);
 });
 
 browserTest('3章：お知らせと英語版が変わる', async (page) => {
