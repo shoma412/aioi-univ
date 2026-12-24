@@ -31,7 +31,7 @@ export const NOTICE = { title: '掲示板からのお願い',
 
 export const RECORD = (time) => [`[自動記録] 対象07-118 掲示板のリンクを新しいタブで開きました。（12.24 ${time}）`, '前回より早い。'];
 
-export const SUMMARY = { who: '名前なし', date: '12.24', title: '年末の連絡まとめ', lines: [
+export const SUMMARY = { who: '名前なし', date: '12.24', title: '年末の連絡まとめ（スマホ用）', lines: [
   '共用の傘は図書館の入口へ戻すこと。',
   '生協の年末営業は二十八日までです。',
   'へやの鍵は事務室で受け取ります。',
