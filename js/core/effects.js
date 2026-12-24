@@ -17,3 +17,24 @@ export function shake(ms) {
     setTimeout(() => document.body.classList.remove('shake'), ms);
   }, 400);
 }
+
+// area が返す範囲が画面に入っている間だけ時間を数え、wait に達したら run を呼ぶ
+export function afterShown(area, wait, run) {
+  const step = 100;
+  let shown = 0;
+  const timer = setInterval(() => {
+    const { left, top, right, bottom } = area();
+    if (document.visibilityState !== 'visible' || left < 0 || top < 0
+      || right > window.innerWidth || bottom > window.innerHeight) return;
+    shown += step;
+    if (shown < wait) return;
+    clearInterval(timer);
+    run();
+  }, step);
+}
+
+// 1つの部品だけを小さく震わせる
+export function tremble(el, ms) {
+  el.classList.add('tremble');
+  setTimeout(() => el.classList.remove('tremble'), ms);
+}

@@ -1,12 +1,16 @@
 // 3章の画面
 import { h } from './core/dom.js';
-import { firstTime, seenBefore, shake } from './core/effects.js';
+import { afterShown, firstTime, seenBefore, shake, tremble } from './core/effects.js';
 import { denied, genericPage } from './core/generic.js';
 import { url } from './core/links.js';
 import { boot, greetOnce, lang, render } from './core/shell.js';
 import { has, isOpen, mark } from './core/state.js';
 import { normalize } from './core/text.js';
 import { CODES, DOCUMENT, LAB } from './data/lab.js';
+
+// 一度きりの表示が始まるまでの時間と、続く長さ
+const WAIT = 3000;
+const LENGTH = 1200;
 
 const LABS = [
   ['lab_chiiki', '地域共生研究室'],
@@ -82,27 +86,16 @@ function lab() {
   return undefined;
 }
 
-// 写真の顔の部分が、画面の中に入っているか
-function faceInView(photo) {
-  const { left, top, width, height } = photo.getBoundingClientRect();
-  return left + width * 0.38 >= 0 && left + width * 0.58 <= window.innerWidth
-    && top + height * 0.1 >= 0 && top + height * 0.47 <= window.innerHeight;
-}
-
-// 見えている時間だけを数え、数秒たったら一度だけ写真を切り替える
+// 数秒見えていたら、一度だけ写真を切り替える
 function glance(photo) {
   if (seenBefore('glance')) return;
-  const [step, wait, length] = [100, 3000, 1200];
-  let shown = 0;
-  const timer = setInterval(() => {
-    if (document.visibilityState !== 'visible' || !photo.complete || !faceInView(photo)) return;
-    shown += step;
-    if (shown < wait) return;
-    clearInterval(timer);
-    if (!firstTime('glance')) return;
-    photo.parentElement.classList.add('on');
-    setTimeout(() => photo.parentElement.classList.remove('on'), length);
-  }, step);
+  const face = () => {
+    const { left, top, width, height } = photo.getBoundingClientRect();
+    return { left: left + width * 0.38, right: left + width * 0.58, top: top + height * 0.1, bottom: top + height * 0.47 };
+  };
+  photo.decode().then(() => afterShown(face, WAIT, () => {
+    if (firstTime('glance')) tremble(photo.parentElement, LENGTH);
+  }), () => {});
 }
 
 function publicDocument() {
@@ -128,7 +121,12 @@ function publicDocument() {
     } }),
     note,
   ] });
-  if (firstTime('viewers')) setTimeout(() => { viewers.textContent = '閲覧者数：2'; }, 1500);
+  if (!seenBefore('viewers')) {
+    afterShown(() => viewers.getBoundingClientRect(), WAIT, () => {
+      viewers.textContent = '閲覧者数：2';
+      if (firstTime('viewers')) tremble(viewers, LENGTH);
+    });
+  }
   // 表示の切り替えは CSS で行う。ここでは一度きりの記録だけを残す
   window.addEventListener('beforeprint', () => firstTime('print'));
   return undefined;

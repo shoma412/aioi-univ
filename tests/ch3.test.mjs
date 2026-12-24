@@ -70,32 +70,34 @@ browserTest('3章：前の段階が終わっていないと、直接開いても
 });
 
 // 読み込みの間に進まないように、時計を止めてから開く
-async function openLab(page) {
-  await startBefore(page, 'doc');
+async function openStill(page, before, path) {
+  await startBefore(page, before);
   await page.clock.install({ time: new Date('2026-12-24T10:00:00') });
   await page.clock.pauseAt(new Date('2026-12-24T10:01:00'));
-  await page.goto('lab.html');
-  await page.locator('.other').evaluate((e) => e.decode());
+  await page.goto(path);
 }
-const turned = (page) => page.locator('.portrait').evaluate((e) => e.classList.contains('on'));
+const trembles = (page, name) => page.locator(name).evaluate((e) => getComputedStyle(e).animationName === 'tremble');
+const turned = (page) => trembles(page, '.portrait');
 
 browserTest('3章：写真は数秒後に一度だけ切り替わる', async (page) => {
-  await openLab(page);
+  await openStill(page, 'doc', 'lab.html');
+  await page.locator('.other').evaluate((e) => e.decode());
   await page.clock.runFor(2900);
   assert.equal(await turned(page), false);
   await page.clock.runFor(200);
   assert.equal(await turned(page), true);
   assert.equal(await page.locator('.other').evaluate((e) => getComputedStyle(e).opacity), '1');
-  assert.equal(await page.locator('.portrait').evaluate((e) => getComputedStyle(e).animationName), 'tremble');
   await page.clock.runFor(1300);
   assert.equal(await turned(page), false);
   await page.reload();
+  await page.locator('.other').evaluate((e) => e.decode());
   await page.clock.runFor(6000);
   assert.equal(await turned(page), false);
 });
 
 browserTest('3章：写真が見えていない間は、切り替わらずに待つ', async (page) => {
-  await openLab(page);
+  await openStill(page, 'doc', 'lab.html');
+  await page.locator('.other').evaluate((e) => e.decode());
   // 大きく拡大したときと同じ広さにする
   await page.setViewportSize({ width: 256, height: 180 });
   await page.locator('.fine').evaluate((e) => e.scrollIntoView({ block: 'center' }));
@@ -105,6 +107,26 @@ browserTest('3章：写真が見えていない間は、切り替わらずに待
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.clock.runFor(3100);
   assert.equal(await turned(page), true);
+});
+
+browserTest('3章：閲覧者数は、見えているときに一度だけ変わる', async (page) => {
+  await openStill(page, 'message', 'document.html');
+  const text = () => page.textContent('.viewers');
+  await page.setViewportSize({ width: 256, height: 180 });
+  await page.clock.runFor(20000);
+  assert.equal(await text(), '閲覧者数：0');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.clock.runFor(2900);
+  assert.equal(await text(), '閲覧者数：0');
+  await page.clock.runFor(200);
+  assert.equal(await text(), '閲覧者数：2');
+  assert.equal(await trembles(page, '.viewers'), true);
+  await page.clock.runFor(1300);
+  assert.equal(await trembles(page, '.viewers'), false);
+  await page.reload();
+  assert.equal(await text(), '閲覧者数：2');
+  await page.clock.runFor(6000);
+  assert.equal(await trembles(page, '.viewers'), false);
 });
 
 browserTest('3章：お知らせと英語版が変わる', async (page) => {
