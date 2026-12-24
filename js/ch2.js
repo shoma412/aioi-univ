@@ -1,9 +1,11 @@
 // 2章の画面
 import { h, params } from './core/dom.js';
+import { firstTime, seenBefore, shake } from './core/effects.js';
 import { genericPage, notFound, rows } from './core/generic.js';
 import { url } from './core/links.js';
-import { boot, lang, render } from './core/shell.js';
-import { has, mark } from './core/state.js';
+import { boot, greetOnce, lang, render } from './core/shell.js';
+import { countAddress, has, isOpen, isReload, mark } from './core/state.js';
+import { STUDENTS } from './data/roster.js';
 import { SUBJECTS } from './data/subjects.js';
 
 const term = () => (params.get('term') ?? '').normalize('NFKC').trim().toLowerCase();
@@ -28,6 +30,7 @@ function timetable() {
 function subject() {
   if (lang === 'en') return genericPage('jikanwari');
   if (!has('login')) return notFound();
+  countAddress();
   const crumbs = [['時間割', url('jikanwari')]];
   const s = SUBJECTS.find((x) => x.code && x.code === params.get('code'));
   if (s) {
@@ -37,10 +40,40 @@ function subject() {
     ] });
   }
   if (term() === 'zenki') {
+    mark('timetable');
     return render({ title: '観察実習', crumbs, body: [
       h('h1', {}, '観察実習'), h('p', {}, 'この科目の詳細は準備中です。')] });
+  }
+  if (term() === 'kouki' && isOpen('roster')) {
+    render({ title: '観察実習', crumbs, body: [
+      h('h1', {}, '観察実習（後期）'),
+      rows([['担当', '藤崎 修一'], ['曜日・時限', '木曜4限'], ['教室', '記載なし']]),
+      h('div', { class: 'links' }, h('a', { href: 'roster.html?subject=kansatsu' }, '受講者名簿を見る →')),
+    ] });
+    if (firstTime('greet')) greetOnce();
+    return undefined;
   }
   return notFound();
 }
 
-boot({ jikanwari: timetable, subject });
+function roster() {
+  if (lang === 'en') return genericPage('meibo');
+  if (!isOpen('roster') || params.get('subject') !== 'kansatsu') return notFound();
+  const list = [...STUDENTS];
+  // 増えた行は、一度見た後に再読み込みすると消える
+  if (has('log')) {
+    const first = firstTime('row');
+    if (!first && isReload()) firstTime('row-gone');
+    if (first || !seenBefore('row-gone')) list.splice(14, 0, ['26-　　-118', '日向 律']);
+    if (first) shake(150);
+  }
+  mark('roster');
+  return render({ title: '受講者名簿', crumbs: [['時間割', url('jikanwari')], ['観察実習', 'subject.html?term=kouki']], body: [
+    h('h1', {}, '受講者名簿：観察実習'),
+    h('table', { class: 'roster' },
+      h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, '学籍番号'), h('th', { scope: 'col' }, '氏名'))),
+      h('tbody', {}, list.map(([no, name]) => h('tr', {}, h('td', {}, no), h('td', {}, name))))),
+  ] });
+}
+
+boot({ jikanwari: timetable, subject, roster });

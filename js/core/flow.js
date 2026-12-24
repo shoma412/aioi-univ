@@ -26,8 +26,10 @@ export const STEP_IDS = STEPS.map((s) => s.id);
 
 const byId = new Map(STEPS.map((s) => [s.id, s]));
 
+// once は一度きりの表示、linkAt は掲示板のリンクを押した時刻、spot は小窓の位置、count は数えた回数
 export function newProgress() {
-  return { v: 1, seen: [], flags: [], idle: 0, active: 0, hints: [], read: [] };
+  return { v: 1, seen: [], flags: [], idle: 0, active: 0, hints: [], read: [],
+    once: [], linkAt: null, spot: null, count: { board: 0, address: 0 } };
 }
 
 // 壊れた保存データを読んでも遊べるように、知っている形だけを取り出す
@@ -37,6 +39,7 @@ export function cleanProgress(raw) {
   const steps = (list) => (Array.isArray(list) ? STEP_IDS.filter((id) => list.includes(id)) : []);
   const words = (list) => (Array.isArray(list) ? [...new Set(list.filter((x) => typeof x === 'string'))] : []);
   const time = (n) => (Number.isFinite(n) && n > 0 ? n : 0);
+  const spot = Array.isArray(raw.spot) && raw.spot.length === 2 && raw.spot.every(Number.isFinite);
   return {
     ...base,
     seen: steps(raw.seen),
@@ -45,6 +48,10 @@ export function cleanProgress(raw) {
     active: time(raw.active),
     hints: words(raw.hints),
     read: words(raw.read),
+    once: words(raw.once),
+    linkAt: /^\d\d:\d\d$/.test(raw.linkAt) ? raw.linkAt : null,
+    spot: spot ? raw.spot : null,
+    count: Object.fromEntries(Object.keys(base.count).map((k) => [k, Math.trunc(time(raw.count?.[k]))])),
   };
 }
 

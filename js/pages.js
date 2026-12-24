@@ -1,11 +1,13 @@
 // トップ、一般ページ、お知らせ、掲示板、検索
+import { drawLower, linkOpened, post } from './board.js';
 import { h, params, svg } from './core/dom.js';
 import { genericPage, notFound } from './core/generic.js';
 import { postedHints, readHints } from './core/hints.js';
 import { newsUrl, titleOf, url } from './core/links.js';
+import { newsFor, searchUnlisted, unlistedFor } from './core/newsfeed.js';
 import { search } from './core/search.js';
 import { boot, lang, render } from './core/shell.js';
-import { has, progress, update } from './core/state.js';
+import { has, isReload, mark, progress, update } from './core/state.js';
 import { POSTS } from './data/board.js';
 import { CATEGORIES, NEWS } from './data/news.js';
 import { EN, JA } from './data/pages.js';
@@ -16,6 +18,7 @@ const en = lang === 'en';
 const t = (ja, english) => (en ? english : ja);
 const catName = (cat) => (en ? CATEGORIES.find(([ja]) => ja === cat)[1] : cat);
 const newsTitle = (item) => (en ? item.en : item.title);
+const allNews = () => (en ? NEWS : newsFor(progress()));
 
 function newsRow(item) {
   return h('a', { class: 'news-row', href: newsUrl(item, lang) },
@@ -55,7 +58,7 @@ function home() {
     h('span', {}, h('strong', {}, name), h('small', {}, note)));
   const newsBox = h('div');
   const drawNews = (cat) => newsBox.replaceChildren(chips(cat, drawNews),
-    ...NEWS.filter((n) => !cat || n.cat === cat).slice(0, 8).map(newsRow));
+    ...allNews().filter((n) => !cat || n.cat === cat).slice(0, 8).map(newsRow));
   drawNews(null);
   return render({
     body: [
@@ -98,6 +101,7 @@ function general() {
   const key = params.get('p');
   // 専用のファイルがあるページは、そちらを開く
   if (!en && Object.hasOwn(FILES, key ?? '')) return location.replace(url(key));
+  if (!en && params.get('ref') === 'board' && document.referrer.includes('board.html')) linkOpened();
   return genericPage(key);
 }
 
@@ -120,7 +124,7 @@ function news() {
   const pageBox = h('div', { class: 'pager' });
 
   const draw = () => {
-    const inCat = NEWS.filter((n) => !view.cat || n.cat === view.cat);
+    const inCat = allNews().filter((n) => !view.cat || n.cat === view.cat);
     const hit = view.q.trim() ? search(inCat.map((n) => ({ title: newsTitle(n), n })), view.q).map((x) => x.n) : inCat;
     const total = Math.max(1, Math.ceil(hit.length / PER_PAGE));
     view.page = Math.min(Math.max(1, Math.trunc(view.page)), total);
@@ -153,8 +157,9 @@ function news() {
 }
 
 function newsDetail(id) {
-  const item = NEWS.find((n) => String(n.id) === id);
+  const item = [...allNews(), ...(en ? [] : unlistedFor(progress()))].find((n) => String(n.id) === id);
   if (!item) return notFound();
+  if (item.step) mark(item.step);
   if (item.to && !en) return location.replace(newsUrl(item));
   const title = newsTitle(item);
   const body = en ? [`${title}. Please contact the office in charge for details.`] : item.body;
@@ -168,24 +173,25 @@ function newsDetail(id) {
 
 /* 掲示板 */
 
-function post(who, date, text) {
-  return h('article', { class: 'post' }, h('div', { class: 'meta' }, `${who}　${date}`), h('p', {}, text));
-}
-
 function board() {
   if (en) return genericPage('board');
-  update(readHints);
-  return render({ title: '学生掲示板', body: [
+  update((p) => {
+    readHints(p);
+    if (!isReload()) p.count.board += 1;
+  });
+  render({ title: '学生掲示板', body: [
     h('h1', {}, '学生掲示板'),
-    postedHints(progress()).reverse().map((x) => post(x.who, '12.24', x.text)),
-    POSTS.map((x) => post(x.who, x.date, x.text)),
+    postedHints(progress()).reverse().map((x) => post({ ...x, date: '12.24' })),
+    POSTS.filter((x) => !x.after || has(x.after)).map(post),
   ] });
+  if (has('login')) drawLower();
+  return undefined;
 }
 
 /* 検索 */
 
 function searchItems() {
-  const newsItems = NEWS.map((n) => ({ title: newsTitle(n), href: newsUrl(n, lang) }));
+  const newsItems = allNews().map((n) => ({ title: newsTitle(n), href: newsUrl(n, lang) }));
   if (en) {
     return [...Object.keys(EN).filter((k) => k !== 'english').map((k) => ({ title: EN[k].title, href: url(k, 'en') })), ...newsItems];
   }
@@ -201,6 +207,7 @@ function searchItems() {
 function searchPage() {
   const q = (params.get('q') ?? '').trim();
   const hit = search(searchItems(), q);
+  if (!en) hit.push(...searchUnlisted(progress(), q).map((n) => ({ title: n.title, href: `news.html?id=${n.id}` })));
   const title = t('検索結果', 'Search Results');
   const count = hit.length
     ? t(`「${q}」の検索結果：${hit.length}件`, `Results for "${q}": ${hit.length}`)

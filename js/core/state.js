@@ -21,6 +21,15 @@ export const has = (id) => flow.has(progress(), id);
 export const isOpen = (id) => flow.isOpen(progress(), id);
 export const mark = (id) => update((p) => flow.mark(p, id));
 
+const entry = () => performance.getEntriesByType('navigation')[0]?.type;
+
+export const isReload = () => entry() === 'reload';
+
+// アドレス欄から直接開いた回数を数える
+export function countAddress() {
+  if (entry() === 'navigate' && !document.referrer) update((p) => { p.count.address += 1; });
+}
+
 export function restart() {
   write(KEY, flow.newProgress());
 }

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { STEP_IDS, cleanProgress, has, isOpen, mark, newProgress, nextStep } from '../js/core/flow.js';
 import { HINT_AFTER, readHints, tick, unreadCount } from '../js/core/hints.js';
+import { newsFor, searchUnlisted } from '../js/core/newsfeed.js';
 import { search } from '../js/core/search.js';
 import { normalize, normalizeNumber } from '../js/core/text.js';
 import { HINTS } from '../js/data/hints.js';
@@ -41,7 +42,8 @@ test('進行：同じものを2回見ても、待ち時間は戻らない', () =
 
 test('進行：壊れた保存データは安全に読み直す', () => {
   for (const raw of [null, 1, 'x', [], {}, { v: 99, flags: ['login'] }]) assert.deepEqual(cleanProgress(raw), newProgress());
-  const p = cleanProgress({ v: 1, flags: ['history', 'zzz'], seen: 3, idle: 'x', active: -5, hints: [1, 'a', 'a'] });
+  const p = cleanProgress({ v: 1, flags: ['history', 'zzz'], seen: 3, idle: 'x', active: -5, hints: [1, 'a', 'a'],
+    once: 2, linkAt: '<b>', spot: [1, 'x'], count: { board: -1, address: 'x', other: 3 } });
   assert.deepEqual(p, { ...newProgress(), flags: ['history'], hints: ['a'] });
 });
 
@@ -107,12 +109,30 @@ test('お知らせ：100件、新しい順、題名は40文字以内', () => {
   assert.ok(key(NEWS[0].date) <= 1224);
 });
 
-// 2～5ページ目の題名が承認されて差し替わるまでは、参考の結果として扱う
-test('お知らせ：分類の比率', { todo: '題名の案の承認待ち' }, () => {
+test('お知らせ：分類の比率', () => {
   const want = { 教務: 25, 学生生活: 20, お知らせ: 20, 施設: 10, 就職: 10, 研究: 5, 入試: 5, 国際: 5 };
   const count = {};
   for (const n of NEWS) count[n.cat] = (count[n.cat] ?? 0) + 1;
   assert.deepEqual(count, want);
+});
+
+test('お知らせ：どの段階でも100件で、題名は40文字以内', () => {
+  for (let n = 0; n <= STEP_IDS.length; n += 1) {
+    const p = { ...newProgress(), flags: STEP_IDS.slice(0, n) };
+    const list = newsFor(p);
+    assert.equal(list.length, 100);
+    assert.equal(new Set(list.map((x) => x.id)).size, 100);
+    assert.ok(list.every((x) => [...x.title].length <= 40));
+  }
+});
+
+test('お知らせ：一覧に載らないものは、決まった言葉でだけ見つかる', () => {
+  const p = newProgress();
+  assert.equal(searchUnlisted(p, '受講者変更').length, 0);
+  p.flags = STEP_IDS.slice(0, 4);
+  assert.equal(searchUnlisted(p, ' 受講者 変更　').length, 1);
+  assert.equal(searchUnlisted(p, '受講者').length, 0);
+  assert.equal(searchUnlisted(p, '').length, 0);
 });
 
 test('一般ページ：リンク先がすべてある', () => {

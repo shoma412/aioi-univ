@@ -15,7 +15,7 @@ export function serve(port = 0) {
     const send = async (file, status) => {
       const body = await readFile(join(ROOT, file));
       const type = TYPES[extname(file)] ?? 'application/octet-stream';
-      res.writeHead(status, { 'content-type': `${type}; charset=utf-8`, 'cache-control': 'no-store' }).end(body);
+      res.writeHead(status, { 'content-type': `${type}; charset=utf-8`, 'cache-control': type.startsWith('image/') ? 'max-age=600' : 'no-store' }).end(body);
     };
     try {
       if (path.startsWith('..') || PRIVATE.includes(path.split(sep)[0])) throw new Error('private');

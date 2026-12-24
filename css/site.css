@@ -111,11 +111,26 @@ main p { margin: 0 0 12px; }
 .post { border-bottom: 1px solid var(--line); padding: 12px 0; }
 .post p { margin: 0; }
 
+/* 掲示板の下の欄 */
+.trace { margin-left: 8px; color: transparent; }
+.trace::selection { color: #fff; background: #17456b; }
+.lower { position: relative; min-height: 470px; }
+.pane { position: absolute; left: 0; top: 0; width: min(460px, 100%); height: 220px; border: 1px solid #9aa4b5; background: #fff; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); touch-action: none; user-select: none; }
+.pane .bar { padding: 4px 12px; background: var(--main); color: #fff; font-size: 13px; cursor: move; }
+.pane .text { padding: 14px 16px; font-size: 13px; }
+.pane p { margin: 0; }
+.record { margin-top: 10px; border: 1px solid var(--alert); background: #fff5f4; padding: 10px 14px; font: 13px/2 Consolas, monospace; color: #7a1f18; }
+.record p { margin: 0; }
+
 /* 時間割と学部 */
 .timetable { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .timetable th, .timetable td { border: 1px solid var(--line); padding: 12px 6px; text-align: center; }
 .timetable th { background: var(--pale); }
 .timetable tr > th:first-child { width: 48px; }
+.roster { width: 100%; border-collapse: collapse; }
+.roster th, .roster td { border-bottom: 1px solid var(--line); padding: 8px 14px; text-align: left; }
+.roster th { background: var(--pale); }
+.roster tr > :first-child { width: 190px; }
 .features > div { flex: 1 1 260px; border: 1px solid var(--line); padding: 16px 20px; }
 .features strong { color: var(--main); }
 .features p { margin: 0; font-size: 14px; }
@@ -133,8 +148,14 @@ main p { margin: 0 0 12px; }
 #restart { margin-left: auto; border: 0; background: none; color: #fff; padding: 2px 0; font-size: 11px; opacity: .75; }
 #restart:hover { text-decoration: underline; }
 
+/* 一瞬のずれ */
+.shake { overflow-x: clip; }
+.shake main > :nth-child(odd), .shake main tr:nth-child(3n), .shake .brand { transform: translateX(-16px); }
+.shake main > :nth-child(even), .shake main tr:nth-child(3n + 1), .shake .nav { transform: translateX(11px); }
+
 /* 狭い幅 */
 @media (max-width: 700px) {
+  .summary p > span { display: block; white-space: nowrap; }
   .wrap { padding-left: 16px; padding-right: 16px; }
   .band .wrap, .nav .wrap { justify-content: flex-start; }
   .hero div { position: static; padding: 14px 18px; }

@@ -1,6 +1,7 @@
 // ブラウザのテストで共通に使う処理。PCに入っている Chrome と Edge を動かす
 import { after, before, test } from 'node:test';
 import { chromium } from 'playwright-core';
+import { STEP_IDS } from '../js/core/flow.js';
 import { serve } from './server.mjs';
 
 const CHANNELS = (process.env.BROWSERS ?? 'chrome,msedge').split(',');
@@ -33,7 +34,7 @@ let server;
 before(async () => {
   server = await serve();
   base = `http://127.0.0.1:${server.address().port}/`;
-  for (const channel of CHANNELS) browsers[channel] = await chromium.launch({ channel });
+  for (const channel of CHANNELS) browsers[channel] = await chromium.launch({ channel, args: ['--disable-gpu', '--disable-extensions'] });
 });
 
 after(async () => {
@@ -44,8 +45,11 @@ after(async () => {
 export const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('aioi-univ.progress')));
 
 // 指定した段階まで終わった状態から始める
-export async function startFrom(page, flags) {
+export async function startFrom(page, flags, more = {}) {
   await page.goto('index.html');
-  await page.evaluate((list) => localStorage.setItem('aioi-univ.progress',
-    JSON.stringify({ v: 1, seen: list, flags: list, idle: 0, active: 0, hints: [], read: [] })), flags);
+  await page.evaluate((data) => localStorage.setItem('aioi-univ.progress', JSON.stringify(data)),
+    { v: 1, seen: flags, flags, idle: 0, active: 0, hints: [], read: [], ...more });
 }
+
+// その段階の直前まで終わった状態から始める
+export const startBefore = (page, id, more) => startFrom(page, STEP_IDS.slice(0, STEP_IDS.indexOf(id)), more);

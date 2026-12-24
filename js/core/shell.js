@@ -94,6 +94,14 @@ export function render({ title, crumbs = [], body }) {
   showUnread();
 }
 
+// あいさつを一瞬だけ変える
+export function greetOnce() {
+  const greet = document.getElementById('greet');
+  const usual = greet.textContent;
+  greet.textContent = 'おかえりなさい';
+  setTimeout(() => { greet.textContent = usual; }, 900);
+}
+
 // data-page に対応する処理を動かす
 export function boot(pages) {
   pages[document.body.dataset.page]();
