@@ -1,5 +1,6 @@
 // 掲示板の投稿と、小窓のある下の欄
 import { h } from './core/dom.js';
+import { draggable } from './core/drag.js';
 import { has, mark, progress, update } from './core/state.js';
 import { AWAY_TITLE, LOWER, NOTICE, RECORD, SUMMARY } from './data/board.js';
 
@@ -27,11 +28,13 @@ function overlap(one, two) {
 const narrow = window.matchMedia('(max-width: 700px)');
 
 export function drawLower() {
+  const main = document.querySelector('main');
   const under = h('div', {}, LOWER.map(post));
   const late = h('div');
   const pane = h('aside', { class: 'pane' }, h('div', { class: 'bar' }, NOTICE.title), h('div', { class: 'text' }, NOTICE.text.map((t) => h('p', {}, t))));
   const area = h('div', { class: 'lower' }, under, late, pane);
-  document.querySelector('main').append(area);
+
+  main.append(area);
 
   const link = under.querySelector('a');
   link.addEventListener('click', linkOpened);
@@ -56,12 +59,20 @@ export function drawLower() {
     if (box.top >= 0 && box.bottom <= window.innerHeight) mark('acro');
   };
 
-  movable(pane, area, (dragged) => {
+  const check = (dragged) => {
     const covered = overlap(pane, link);
     link.tabIndex = covered ? -1 : 0;
     if (!covered && dragged) mark('window');
     checkRead();
+  };
+  draggable(pane, {
+    spot: progress().spot ?? [0, 0],
+    limits: () => [0, main.getBoundingClientRect().top - area.getBoundingClientRect().top,
+      area.clientWidth - pane.offsetWidth, area.clientHeight - pane.offsetHeight],
+    onmove: () => check(true),
+    ondrop: (spot) => update((p) => { p.spot = spot; }),
   });
+  check(false);
 
   const usual = document.title;
   document.addEventListener('visibilitychange', () => {
@@ -74,41 +85,5 @@ export function drawLower() {
   drawLate();
   checkRead();
   window.addEventListener('scroll', checkRead, { passive: true });
-  window.addEventListener('resize', checkRead);
-}
-
-// 小窓を動かせるようにする。位置は覚えておき、画面の外には出さない
-function movable(pane, area, moved) {
-  const main = document.querySelector('main');
-  let spot = progress().spot ?? [0, 0];
-  let from = null;
-  const place = () => {
-    const top = main.getBoundingClientRect().top - area.getBoundingClientRect().top;
-    const clamp = (n, low, high) => Math.min(Math.max(n, low), Math.max(low, high));
-    const [x, y] = [clamp(spot[0], 0, area.clientWidth - pane.offsetWidth), clamp(spot[1], top, area.clientHeight - pane.offsetHeight)];
-    pane.style.transform = `translate(${x}px, ${y}px)`;
-    return [x, y];
-  };
-  pane.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
-    pane.setPointerCapture(e.pointerId);
-    const [x, y] = place();
-    from = [e.clientX - x, e.clientY - y];
-  });
-  pane.addEventListener('pointermove', (e) => {
-    if (!from) return;
-    spot = [e.clientX - from[0], e.clientY - from[1]];
-    spot = place();
-    moved(true);
-  });
-  const stop = () => {
-    if (!from) return;
-    from = null;
-    update((p) => { p.spot = spot; });
-  };
-  pane.addEventListener('pointerup', stop);
-  pane.addEventListener('pointercancel', stop);
-  window.addEventListener('resize', () => { place(); moved(false); });
-  place();
-  moved(false);
+  window.addEventListener('resize', () => check(false));
 }

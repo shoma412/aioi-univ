@@ -1,5 +1,6 @@
 // 全ページ共通の枠（上の帯、ロゴと検索、メニュー、下の項目）
 import { FOOT, NAV, TOP } from '../data/site.js';
+import { watchEmblem } from './devtool.js';
 import { h, params, svg } from './dom.js';
 import { unreadCount } from './hints.js';
 import { titleOf, url } from './links.js';
@@ -29,9 +30,11 @@ function band() {
 }
 
 function brand() {
+  const emblem = h('span', { id: 'emblem' }, svg(EMBLEM));
+  if (!en) watchEmblem(emblem);
   return h('div', { class: 'wrap brand' },
     h('div', { class: 'logo' },
-      h('span', { id: 'emblem' }, svg(EMBLEM)),
+      emblem,
       h('a', { href: url('home', lang) },
         en ? h('span', { class: 'name' }, 'AIOI UNIVERSITY')
           : [h('span', { class: 'name' }, '藍生大学'), h('span', { class: 'sub' }, 'AIOI UNIVERSITY')])),

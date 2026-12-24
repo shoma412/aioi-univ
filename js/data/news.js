@@ -306,6 +306,8 @@ export const NEWS = [
 // 進み具合で増えるもの。step は読んだときに記録する段階
 // 新しく増えたものほど前に置く
 export const ADDED = [
+  { id: 104, after: 'message', date: "1976.12.24", cat: "お知らせ", title: "創立50周年記念誌を、まだ読んでいない方へ", body: ["まだ、間に合います。"] },
+  { id: 103, after: 'message', date: "12.24", cat: "学生生活", title: "学生相談窓口は、今日も開いています", body: ["眠れない方は、お越しください。"] },
   { id: 102, after: 'doc', date: "4.06", cat: "学生生活", title: "もう一度、はじめまして", body: ["新しい環境には、もう慣れましたか。"] },
   { id: 101, after: 'login', step: 'office', date: "12.24", cat: "教務", title: "システム不具合に伴う科目詳細の閲覧について",
     body: ["一部の科目詳細が「準備中」と表示される不具合を確認しています。", "後期科目の詳細が開けない場合は、URLの学期の表記をご確認ください。"] },
@@ -313,6 +315,7 @@ export const ADDED = [
 
 // 進み具合で変わる題名
 export const CHANGED = [
+  { id: 81, after: 'observe', title: "眠れない日が続いている方へ" },
   { id: 98, after: 'log', title: "後期の時間割を、もう一度公開しました" },
   { id: 95, after: 'lablink', title: "履修登録の確認は、今回も12月25日（金）までです" },
 ];

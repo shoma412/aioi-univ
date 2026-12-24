@@ -14,6 +14,7 @@ export function browserTest(name, run) {
 
 async function inBrowser(channel, run) {
   const context = await browsers[channel].newContext({ viewport: { width: 1280, height: 900 }, baseURL: base });
+  context.setDefaultTimeout(10000);
   const errors = [];
   context.on('page', (page) => {
     page.on('pageerror', (e) => errors.push(String(e)));

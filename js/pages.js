@@ -7,10 +7,12 @@ import { newsUrl, titleOf, url } from './core/links.js';
 import { newsFor, searchUnlisted, unlistedFor } from './core/newsfeed.js';
 import { search } from './core/search.js';
 import { boot, lang, render } from './core/shell.js';
-import { has, isReload, mark, progress, update } from './core/state.js';
+import { has, isOpen, isReload, mark, progress, update } from './core/state.js';
+import { normalizeNumber } from './core/text.js';
 import { POSTS } from './data/board.js';
 import { CATEGORIES, NEWS } from './data/news.js';
 import { EN, JA } from './data/pages.js';
+import { CARD } from './data/record.js';
 import { FILES, TITLES } from './data/site.js';
 import { SUBJECTS } from './data/subjects.js';
 
@@ -63,7 +65,7 @@ function home() {
   return render({
     body: [
       h('section', { class: 'wrap hero' },
-        h('img', { id: 'hero', src: 'img/hero.jpg', alt: '藍生大学の正門と並木道' }),
+        h('img', { id: 'hero', src: has('message') ? 'img/night.jpg' : 'img/hero.jpg', alt: '藍生大学の正門と並木道' }),
         h('div', {}, h('h1', {}, '学び、つながり、未来へ。'), h('p', {}, '藍生大学は、創立50周年を迎えました。'))),
       h('section', { class: 'wrap' },
         h('div', { class: 'alert' }, h('strong', {}, '重要'),
@@ -214,6 +216,10 @@ function searchPage() {
   const q = (params.get('q') ?? '').trim();
   const hit = search(searchItems(), q);
   if (!en) hit.push(...searchUnlisted(progress(), q).map((n) => ({ title: n.title, href: `news.html?id=${n.id}` })));
+  if (!en && normalizeNumber(q).replace(/\s/g, '') === CARD.no && isOpen('daishi')) {
+    mark('daishi');
+    hit.push({ title: CARD.found, href: 'record.html?id=07-118' });
+  }
   const title = t('検索結果', 'Search Results');
   const count = hit.length
     ? t(`「${q}」の検索結果：${hit.length}件`, `Results for "${q}": ${hit.length}`)
@@ -227,7 +233,6 @@ function searchPage() {
 boot({
   home,
   page: general,
-  meibo: () => genericPage('meibo'),
   news,
   board,
   search: searchPage,

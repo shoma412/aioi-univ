@@ -26,10 +26,10 @@ export const STEP_IDS = STEPS.map((s) => s.id);
 
 const byId = new Map(STEPS.map((s) => [s.id, s]));
 
-// once は一度きりの表示、linkAt は掲示板のリンクを押した時刻、spot は小窓の位置、count は数えた回数
+// once は一度きりの表示、shown は表示に直した項目、linkAt は掲示板のリンクを押した時刻、spot は小窓の位置、count は数えた回数
 export function newProgress() {
   return { v: 1, seen: [], flags: [], idle: 0, active: 0, hints: [], read: [],
-    once: [], linkAt: null, spot: null, count: { board: 0, address: 0 } };
+    once: [], shown: [], linkAt: null, spot: null, count: { board: 0, address: 0 } };
 }
 
 // 壊れた保存データを読んでも遊べるように、知っている形だけを取り出す
@@ -49,6 +49,7 @@ export function cleanProgress(raw) {
     hints: words(raw.hints),
     read: words(raw.read),
     once: words(raw.once),
+    shown: words(raw.shown),
     linkAt: /^\d\d:\d\d$/.test(raw.linkAt) ? raw.linkAt : null,
     spot: spot ? raw.spot : null,
     count: Object.fromEntries(Object.keys(base.count).map((k) => [k, Math.trunc(time(raw.count?.[k]))])),
