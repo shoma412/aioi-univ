@@ -9,6 +9,7 @@ import { countAddress, has, mark, progress } from './core/state.js';
 import { normalize, normalizeNumber } from './core/text.js';
 import { CARD, GUIDE, LAST_CODE, OLD_RECORD, RECORD_ITEMS } from './data/record.js';
 import { STUDENTS } from './data/roster.js';
+import { finalRecord } from './ending.js';
 
 const OWN = 'record.html?id=07-118';
 const lines = (list) => list.map((line) => h('p', {}, line));
@@ -65,12 +66,14 @@ function record() {
 }
 
 function ownRecord() {
+  if (has('record6')) return page('07-118', finalRecord());
   const area = h('div', { class: 'guide' }, grid(GUIDE.lines.map((line) => [...line])));
   page('07-118', [
     rows([['対象', '日向 律'], ['状態', '観察中'], ['行動記録', '現在も記録しています。']]),
     h('h2', { class: 'subhead' }, GUIDE.title), h('p', {}, GUIDE.note), area,
   ]);
   if (has('daishi')) addCard(area);
+  return undefined;
 }
 
 const grid = (cells) => h('div', { class: 'grid' }, cells.flat().map((c) => h('span', {}, c)));

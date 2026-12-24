@@ -187,6 +187,17 @@ main p { margin: 0 0 12px; }
 .devtool .row span { width: 110px; color: #7a1f7a; }
 .devtool .row button { width: 96px; border: 1px solid #9aa4b5; background: #fff; padding: 1px 0; font: inherit; }
 
+/* 結末 */
+button.button { background: #fff; color: var(--main); padding: 7px 26px; }
+button.button:hover { background: var(--pale); }
+.question { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 24px; font-size: 17px; }
+.question p { margin: 0; }
+.choices { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px; }
+main [role='status'] { margin-top: 18px; }
+.word { margin-bottom: 24px; border: 1px solid var(--line); background: #f7f9fc; padding: 16px 20px; }
+.word .entry input { flex: 0 1 420px; }
+.word .post { border: 0; padding: 0; }
+
 /* 下の項目 */
 .foot { margin-top: 56px; background: var(--main); color: #fff; font-size: 13px; }
 .foot a { display: block; color: #fff; }

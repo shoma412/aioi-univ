@@ -1,9 +1,11 @@
 // 進行の読み書きと時間の計測
 import * as flow from './flow.js';
 import * as hints from './hints.js';
+import { cleanMemory } from './memory.js';
 import { read, write } from './store.js';
 
 const KEY = 'progress';
+const MEMORY = 'memory';
 
 export function progress() {
   return flow.cleanProgress(read(KEY));
@@ -30,8 +32,25 @@ export function countAddress() {
   if (entry() === 'navigate' && !document.referrer) update((p) => { p.count.address += 1; });
 }
 
-export function restart() {
-  write(KEY, flow.newProgress());
+export function memory() {
+  return cleanMemory(read(MEMORY));
+}
+
+export function updateMemory(change) {
+  const m = memory();
+  change(m);
+  write(MEMORY, m);
+}
+
+export function hasSave() {
+  const p = progress();
+  return p.seen.length > 0 || p.term !== 7;
+}
+
+// 進み具合だけを消す。最後まで読んだ後なら、次の周として数える
+export function restart(term = 7) {
+  if (has('record6')) updateMemory((m) => { m.laps += 1; });
+  write(KEY, { ...flow.newProgress(), term });
 }
 
 // 画面を見ている間だけ時間を進める

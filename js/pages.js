@@ -15,6 +15,7 @@ import { EN, JA } from './data/pages.js';
 import { CARD } from './data/record.js';
 import { FILES, TITLES } from './data/site.js';
 import { SUBJECTS } from './data/subjects.js';
+import { wordBox } from './ending.js';
 
 const en = lang === 'en';
 const t = (ja, english) => (en ? english : ja);
@@ -189,6 +190,7 @@ function board() {
   });
   render({ title: '学生掲示板', body: [
     h('h1', {}, '学生掲示板'),
+    progress().ending && wordBox(),
     postedHints(progress()).reverse().map((x) => post({ ...x, date: '12.24' })),
     POSTS.filter((x) => !x.after || has(x.after)).map(post),
   ] });

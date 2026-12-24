@@ -26,9 +26,10 @@ export const STEP_IDS = STEPS.map((s) => s.id);
 
 const byId = new Map(STEPS.map((s) => [s.id, s]));
 
-// once は一度きりの表示、shown は表示に直した項目、linkAt は掲示板のリンクを押した時刻、spot は小窓の位置、count は数えた回数
+// term は学期の番号、ending と posted は最後に選んだ後の状態、once は一度きりの表示、
+// shown は表示に直した項目、linkAt は掲示板のリンクを押した時刻、spot は小窓の位置、count は数えた回数
 export function newProgress() {
-  return { v: 1, seen: [], flags: [], idle: 0, active: 0, hints: [], read: [],
+  return { v: 1, term: 7, ending: null, posted: false, seen: [], flags: [], idle: 0, active: 0, hints: [], read: [],
     once: [], shown: [], linkAt: null, spot: null, count: { board: 0, address: 0 } };
 }
 
@@ -42,6 +43,9 @@ export function cleanProgress(raw) {
   const spot = Array.isArray(raw.spot) && raw.spot.length === 2 && raw.spot.every(Number.isFinite);
   return {
     ...base,
+    term: raw.term === 8 ? 8 : 7,
+    ending: raw.ending === 'stay' ? 'stay' : null,
+    posted: raw.posted === true,
     seen: steps(raw.seen),
     flags: steps(raw.flags),
     idle: time(raw.idle),

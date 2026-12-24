@@ -1,0 +1,58 @@
+// 最後の記録と、選んだ後の掲示板
+import { post } from './board.js';
+import { h } from './core/dom.js';
+import { rows } from './core/generic.js';
+import { memory, progress, restart, update, updateMemory } from './core/state.js';
+import { clock } from './core/time.js';
+import { CLOSED, QUESTION, REMARK, WORD } from './data/ending.js';
+
+// 実際に数えた値だけを並べる。0回のものは出さない
+export function actions(p) {
+  const [hour, minute] = (p.linkAt ?? '').split(':').map(Number);
+  return [
+    p.count.board > 0 && `掲示板を${p.count.board}回開いた。`,
+    p.linkAt && `掲示板のリンクを新しいタブで開いた。（${hour}時${minute}分）`,
+    p.count.address > 0 && `アドレスを${p.count.address}回書き換えた。`,
+    p.once.includes('print') && '資料の印刷を確認した。',
+    p.flags.includes('roster') && '名簿の同じ名前を確認した。',
+    p.flags.includes('record6') && '一つ前の対象の記録を、最後まで読んだ。',
+  ].filter(Boolean);
+}
+
+export function finalRecord() {
+  const p = progress();
+  const seconds = Math.floor(p.active / 1000);
+  const button = (name, onclick) => h('button', { type: 'button', class: 'button', onclick }, name);
+  const go = (href) => { location.href = href; };
+  return [
+    rows([['対象', '日向 律'], ['行動記録', actions(p).map((line) => h('p', {}, line))],
+      ['経過時間', clock(seconds)], ['他者の助言を参照', `${p.read.length}回`], ['備考', REMARK]]),
+    button('この記録を共有する', () => go(`share.html?t=${seconds}&h=${p.read.length}`)),
+    !p.ending && h('div', { class: 'question' }, QUESTION.map((line) => h('p', {}, line)),
+      h('div', { class: 'choices' },
+        button('確定する', () => { restart(8); go('index.html'); }),
+        button('確定しない', () => { update((x) => { x.ending = 'stay'; }); go('board.html'); }))),
+  ];
+}
+
+// 確定しなかった後だけ、掲示板の一番上に出る欄
+export function wordBox() {
+  const box = h('div', { class: 'word' });
+  const draw = () => {
+    if (progress().posted) {
+      box.replaceChildren(h('p', {}, CLOSED), post({ who: '日向 律', date: '12.24', text: memory().word }));
+      return;
+    }
+    const input = h('input', { type: 'text', placeholder: WORD.hint, 'aria-label': WORD.hint, maxlength: String(WORD.max), autocomplete: 'off' });
+    box.replaceChildren(h('p', {}, CLOSED), h('form', { class: 'entry', onsubmit: (e) => {
+      e.preventDefault();
+      const word = input.value.trim();
+      if (!word) return;
+      updateMemory((m) => { m.word = word; });
+      update((p) => { p.posted = true; });
+      draw();
+    } }, input, h('button', {}, WORD.send)));
+  };
+  draw();
+  return box;
+}
