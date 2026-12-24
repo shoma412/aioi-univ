@@ -12,7 +12,7 @@ async function restart(page) {
 }
 
 browserTest('2周目：確定した後は、新しい学籍番号で時間割まで進む', async (page) => {
-  await startFrom(page, STEP_IDS);
+  await startFrom(page, STEP_IDS, { active: 3723000, linkAt: '10:20', read: ['c1'], count: { board: 4, address: 3 } });
   await page.goto('index.html');
   assert.equal(await page.textContent('.visits'), '閲覧者数：1,976');
   await page.goto('record.html?id=07-118');
@@ -47,15 +47,19 @@ browserTest('2周目：確定した後は、新しい学籍番号で時間割ま
   await page.click('.entry button');
   await page.waitForSelector('h1:text("履修登録内容")');
   assert.match(await main(page), /26-08-118/);
+  for (const path of ['roster.html?subject=kansatsu', 'record.html?id=07-118']) {
+    await page.goto(path);
+    assert.match(await main(page), /ページが表示できません/, path);
+  }
   await page.goto('timetable.html?term=kouki');
   assert.equal(await observes(page), 2);
 
-  // それ以上は進まない
+  // 新しい段階には進まない
   await page.goto('news.html');
   assert.doesNotMatch(await page.textContent('.news-list'), /システム不具合/);
-  for (const path of ['news.html?id=101', 'roster.html?subject=kansatsu']) {
+  for (const path of ['news.html?id=101', 'roster.html', 'record.html?id=06-118', 'record.html?id=08-118', 'record.html?id=07-118&lang=en']) {
     await page.goto(path);
-    assert.match(await main(page), /該当する記録は見つかりません/, path);
+    assert.match(await main(page), /ページが表示できません|Page not available/, path);
   }
   await page.goto('board.html');
   assert.equal(await page.locator('.lower').count(), 0);
@@ -65,19 +69,31 @@ browserTest('2周目：確定した後は、新しい学籍番号で時間割ま
   await page.goto('subject.html?code=K1');
   assert.equal(await page.locator('.end').count(), 0);
 
-  // 終わりの画面から最初の学期に戻る。取り消すと画面は残る
-  for (const slot of [0, 1]) {
+  // どちらの科目からも、アドレスの書き換えからも、同じ名簿につながる
+  for (const slot of [0, 1, null]) {
     await page.goto('timetable.html');
-    await page.locator('.timetable a:text-is("観察実習")').nth(slot).click();
-    await finishEnd(page);
-    assert.equal(await page.textContent('.end'), '第8期　観察中前回より早い。藍生大学 公式サイト完遊んでくれて、ありがとうございました。最初から遊ぶ');
-    assert.equal(await page.locator('.end .leave').isVisible(), false);
-    assert.deepEqual(await page.locator('.end .last').boundingBox(), { x: 0, y: 0, ...page.viewportSize() });
+    if (slot === null) await page.goto('subject.html?term=kouki');
+    else await page.locator('.timetable a:text-is("観察実習")').nth(slot).click();
+    await page.waitForSelector('.roster');
   }
-  await page.goto('subject.html?term=kouki');
-  assert.equal(await page.locator('.end').isVisible(), false);
-  assert.match(await main(page), /準備中/);
+  const rows = await page.$$eval('.roster tbody tr', (l) => l.map((x) => x.textContent));
+  assert.equal(rows.length, 24);
+  assert.deepEqual(rows.filter((x) => !x.startsWith('26-08-')), ['26-07-118日向 律']);
+  assert.equal(rows.indexOf('26-07-118日向 律'), rows.indexOf('26-08-118日向 律') + 1);
+  assert.equal(await page.locator('.roster a').count(), 1);
+
+  // 前の周で数えた値が並ぶ
+  await page.click('.roster a');
+  await page.waitForSelector('.rows');
+  assert.equal(await page.textContent('.rows'), '対象日向 律状態観察終了行動記録掲示板を4回開いた。掲示板のリンクを新しいタブで開いた。（10時20分）アドレスを4回書き換えた。'
+    + '名簿の同じ名前を確認した。一つ前の対象の記録を、最後まで読んだ。経過時間01:02:03他者の助言を参照1回備考対象は、記録の確定を自分で選んだ。最後の記録記載なし');
+
+  // 終わりの画面から最初の学期に戻る。取り消すと画面は残る
+  await page.click('button:text-is("観察実習を始める")');
   await finishEnd(page);
+  assert.match(await page.textContent('.end'), /^第8期　観察中前回　01:02:03今回　00:0\d:\d\d前回より早い。藍生大学 公式サイト完遊んでくれて、ありがとうございました。最初から遊ぶ$/);
+  assert.equal(await page.locator('.end .leave').isVisible(), false);
+  assert.deepEqual(await page.locator('.end .last').boundingBox(), { x: 0, y: 0, ...page.viewportSize() });
   page.once('dialog', (d) => d.dismiss());
   await page.click('.end button');
   assert.equal((await saved(page)).term, 8);
@@ -117,4 +133,23 @@ browserTest('2周目：確定しなかった後は、一言が残っている', 
   // 途中でやり直しても、周は増えない
   await restart(page);
   assert.equal(await page.textContent('.visits'), '閲覧者数：1,977');
+});
+
+browserTest('2周目：前の周の時間が分からないときと、前の周より遅いとき', async (page) => {
+  const ending = async (memory) => {
+    await startFrom(page, ['login', 'timetable'], { term: 8, active: 90000 });
+    await page.evaluate((m) => localStorage.setItem('aioi-univ.memory', JSON.stringify({ v: 1, laps: 1, word: '', ...m })), memory);
+    await page.goto('record.html?id=07-118');
+    const text = await page.textContent('.rows');
+    await page.click('button:text-is("観察実習を始める")');
+    await finishEnd(page);
+    return [text, await page.textContent('.end .leave')];
+  };
+  for (const memory of [{}, { last: { v: 1, flags: STEP_IDS } }]) {
+    const [text, end] = await ending(memory);
+    assert.match(text, /行動記録名簿の同じ名前を確認した。一つ前の対象の記録を、最後まで読んだ。経過時間記載なし/);
+    assert.equal(end, '第8期　観察中前回より早い。');
+  }
+  const [, end] = await ending({ last: { v: 1, flags: STEP_IDS, active: 60000 } });
+  assert.match(end, /^第8期　観察中前回　00:01:00今回　00:01:3\d$/);
 });

@@ -2,6 +2,7 @@
 import { WORD_MAX } from '../core/memory.js';
 
 export const REMARK = '本計画には対照群として人間の学生を1名含む。どの期かは記録しない。';
+export const PAST = { state: '観察終了', remark: '対象は、記録の確定を自分で選んだ。', none: '記載なし', start: '観察実習を始める' };
 export const QUESTION = ['この記録を確定しますか。', '確定すると、次の学期の手続きが始まります。'];
 export const CLOSED = '次の観察の準備は中止されました。';
 export const WORD = { hint: '次の私へ、一言', send: '残す', max: WORD_MAX };

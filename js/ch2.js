@@ -1,16 +1,16 @@
 // 2章の画面
 import { h, params } from './core/dom.js';
 import { firstTime, seenBefore, shake } from './core/effects.js';
-import { finish } from './core/end.js';
 import { genericPage, notFound, rows } from './core/generic.js';
-import { mySubjects } from './core/lap.js';
+import { mySubjects, students } from './core/lap.js';
 import { url } from './core/links.js';
-import { askRestart, boot, greetOnce, lang, render } from './core/shell.js';
+import { boot, greetOnce, lang, render } from './core/shell.js';
 import { countAddress, has, isOpen, isReload, mark, progress } from './core/state.js';
-import { STUDENTS } from './data/roster.js';
 import { SUBJECTS } from './data/subjects.js';
 
 const term = () => (params.get('term') ?? '').normalize('NFKC').trim().toLowerCase();
+
+const isLater = () => progress().term !== 7;
 
 function timetable() {
   if (lang === 'en' || !has('login')) return genericPage('jikanwari');
@@ -41,13 +41,14 @@ function subject() {
       rows([['担当', s.teacher], ['曜日・時限', `${s.day}曜${s.slot}限`], ['教室', s.room], ['授業の概要', s.about]]),
     ] });
   }
-  const later = progress().term === 8;
-  if (term() === 'zenki' || (later && term() === 'kouki')) {
+  if (isLater() && ['zenki', 'kouki'].includes(term())) {
     mark('timetable');
-    render({ title: '観察実習', crumbs, body: [
+    return location.replace('roster.html?subject=kansatsu');
+  }
+  if (term() === 'zenki') {
+    mark('timetable');
+    return render({ title: '観察実習', crumbs, body: [
       h('h1', {}, '観察実習'), h('p', {}, 'この科目の詳細は準備中です。')] });
-    if (later) finish(askRestart);
-    return undefined;
   }
   if (term() === 'kouki' && isOpen('roster')) {
     render({ title: '観察実習', crumbs, body: [
@@ -63,8 +64,9 @@ function subject() {
 
 function roster() {
   if (lang === 'en') return genericPage('meibo');
-  if (!isOpen('roster') || params.get('subject') !== 'kansatsu') return notFound();
-  const list = [...STUDENTS];
+  const later = isLater();
+  if (!(later ? has('timetable') : isOpen('roster')) || params.get('subject') !== 'kansatsu') return notFound();
+  const list = students();
   // 一度きりの表示
   if (has('log')) {
     const first = firstTime('row');
@@ -73,11 +75,14 @@ function roster() {
     if (first) shake(150);
   }
   mark('roster');
-  return render({ title: '受講者名簿', crumbs: [['時間割', url('jikanwari')], ['観察実習', 'subject.html?term=kouki']], body: [
+  const crumbs = [['時間割', url('jikanwari')], !later && ['観察実習', 'subject.html?term=kouki']].filter(Boolean);
+  // 後の学期だけ開ける行
+  const cell = (no, name) => (later && no === '26-07-118' ? h('a', { href: 'record.html?id=07-118' }, name) : name);
+  return render({ title: '受講者名簿', crumbs, body: [
     h('h1', {}, '受講者名簿：観察実習'),
     h('table', { class: 'roster' },
       h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, '学籍番号'), h('th', { scope: 'col' }, '氏名'))),
-      h('tbody', {}, list.map(([no, name]) => h('tr', {}, h('td', {}, no), h('td', {}, name))))),
+      h('tbody', {}, list.map(([no, name]) => h('tr', {}, h('td', {}, no), h('td', {}, cell(no, name)))))),
   ] });
 }
 

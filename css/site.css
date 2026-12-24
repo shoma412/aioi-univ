@@ -216,6 +216,7 @@ main [role='status'] { margin-top: 18px; }
 .end h1 { margin: 0 0 14px; color: #eef1f5; font-size: 27px; font-weight: 400; }
 .end p { margin: 0; font-size: 17px; }
 .end .watch { margin-top: 34px; }
+.end .times { margin: 22px 0 26px; font-variant-numeric: tabular-nums; line-height: 1.9; }
 .end .leave { animation: leave 1.6s ease both; }
 .end .lines { min-height: 200px; margin-top: 30px; }
 .end .lines p { animation: pass 3.2s ease both; }

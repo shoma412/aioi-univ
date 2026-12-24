@@ -99,7 +99,7 @@ test('進行：後の学期は時間割までで止まる', () => {
   for (const id of STEP_IDS) mark(p, id);
   assert.deepEqual(p.flags, ['history', 'faculty', 'notice', 'login', 'timetable']);
   tick(p, HINT_AFTER * 2);
-  assert.deepEqual([p.hints.length, p.active], [0, 0]);
+  assert.deepEqual([p.hints.length, p.idle, p.active], [0, 0, HINT_AFTER * 2]);
   assert.equal(newsFor(p).length, 100);
   assert.equal(englishNewsFor(p).filter((n, i) => n.en !== NEWS[i].en).length, 1);
   assert.deepEqual(englishNewsFor({ ...newProgress(), flags: [...STEP_IDS] }), NEWS);
@@ -135,9 +135,11 @@ test('掲示板：最後に加わる投稿は、文字を失わずに元へ戻�
 });
 
 test('周回の記憶：壊れた保存データは安全に読み直す', () => {
-  const base = { v: 1, laps: 0, word: '' };
+  const base = { v: 1, laps: 0, word: '', last: null };
   for (const raw of [null, 3, {}, { v: 2, laps: 5 }, { v: 1, laps: -1, word: 9 }]) assert.deepEqual(cleanMemory(raw), base);
   assert.equal(cleanMemory({ v: 1, laps: 2, word: 'あ'.repeat(99) }).word.length, 40);
+  assert.deepEqual(cleanMemory({ v: 1, last: 'x' }).last, newProgress());
+  assert.equal(cleanMemory({ v: 1, last: { v: 1, active: 5000 } }).last.active, 5000);
 });
 
 test('検索：題名の一部で見つかり、全角と半角を区別しない', () => {

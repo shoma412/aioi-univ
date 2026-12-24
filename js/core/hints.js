@@ -6,7 +6,10 @@ export const HINT_AFTER = 4.5 * 60 * 1000;
 
 // 経過時間を足し、必要なら投稿を1件増やす
 export function tick(progress, ms) {
-  if (progress.term !== 7) return;
+  if (progress.term !== 7) {
+    progress.active += ms;
+    return;
+  }
   const next = nextStep(progress);
   if (next === null) return;
   progress.active += ms;

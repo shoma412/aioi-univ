@@ -1,12 +1,13 @@
 // 最後の記録と、選んだ後の掲示板
 import { post } from './board.js';
 import { h } from './core/dom.js';
-import { sleep, stop } from './core/end.js';
+import { finish, sleep, stop } from './core/end.js';
+import { newProgress, STEP_IDS } from './core/flow.js';
 import { rows } from './core/generic.js';
 import { askRestart } from './core/shell.js';
 import { memory, progress, update, updateMemory } from './core/state.js';
 import { clock } from './core/time.js';
-import { CLOSED, QUESTION, REMARK, WORD } from './data/ending.js';
+import { CLOSED, PAST, QUESTION, REMARK, WORD } from './data/ending.js';
 import { LEFT_NOTE } from './data/term.js';
 
 // 実際に数えた値だけを並べる。0回のものは出さない
@@ -22,9 +23,11 @@ export function actions(p) {
   ].filter(Boolean);
 }
 
+const toSeconds = (ms) => Math.floor(ms / 1000);
+
 export function finalRecord() {
   const p = progress();
-  const seconds = Math.floor(p.active / 1000);
+  const seconds = toSeconds(p.active);
   const button = (name, onclick) => h('button', { type: 'button', class: 'button', onclick }, name);
   const go = (href) => { location.href = href; };
   return [
@@ -35,6 +38,22 @@ export function finalRecord() {
       h('div', { class: 'choices' },
         button('確定する', () => { update((x) => { x.ending = 'done'; }); sleep(actions(p)); }),
         button('確定しない', () => { update((x) => { x.ending = 'stay'; }); go('board.html'); }))),
+  ];
+}
+
+// 後の学期の記録ページ。古い保存データで時間が分からなければ、時間は出さない
+export function pastRecord() {
+  const p = memory().last ?? { ...newProgress(), flags: STEP_IDS };
+  const before = p.active > 0 && clock(toSeconds(p.active));
+  const start = () => {
+    const now = progress().active;
+    finish(askRestart, before && { before, now: clock(toSeconds(now)), sooner: now < p.active });
+  };
+  return [
+    rows([['対象', '日向 律'], ['状態', PAST.state], ['行動記録', actions(p).map((line) => h('p', {}, line))],
+      ['経過時間', before || PAST.none], ['他者の助言を参照', `${p.read.length}回`],
+      ['備考', PAST.remark], ['最後の記録', PAST.none]]),
+    h('button', { type: 'button', class: 'button', onclick: start }, PAST.start),
   ];
 }
 

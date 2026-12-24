@@ -9,7 +9,7 @@ import { countAddress, has, mark, progress } from './core/state.js';
 import { normalize, normalizeNumber } from './core/text.js';
 import { CARD, GUIDE, LAST_CODE, OLD_RECORD, RECORD_ITEMS } from './data/record.js';
 import { STUDENTS } from './data/roster.js';
-import { finalRecord } from './ending.js';
+import { finalRecord, pastRecord } from './ending.js';
 
 const OWN = 'record.html?id=07-118';
 const lines = (list) => list.map((line) => h('p', {}, line));
@@ -52,12 +52,15 @@ function openMenu(e) {
 
 /* 観察記録 */
 
-const page = (id, body) => render({ title: `観察記録　${id}`, crumbs: [['学生名簿', url('meibo')]],
+const page = (id, body, crumbs = [['学生名簿', url('meibo')]]) => render({ title: `観察記録　${id}`, crumbs,
   body: [h('h1', {}, `観察記録　${id}`), body] });
 
 function record() {
   countAddress();
   const id = normalizeNumber(params.get('id'));
+  if (lang !== 'en' && progress().term !== 7 && has('timetable') && id === '07-118') {
+    return page(id, pastRecord(), [['時間割', url('jikanwari')], ['受講者名簿', 'roster.html?subject=kansatsu']]);
+  }
   if (lang === 'en' || !has('observe')) return denied();
   if (id === '07-118') return ownRecord();
   if (id === '06-118' && has('cover')) return oldRecord();

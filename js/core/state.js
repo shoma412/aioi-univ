@@ -48,9 +48,10 @@ export function hasSave() {
   return p.seen.length > 0 || p.term !== 7;
 }
 
-// 進み具合だけを消す。最後まで読んだ後なら、次の周として数える
+// 進み具合だけを消す。最後まで読んだ後なら、次の周として数え、その周の進み具合を残す
 export function restart(term = 7) {
-  if (has('record6')) updateMemory((m) => { m.laps += 1; });
+  const last = progress();
+  if (flow.has(last, 'record6')) updateMemory((m) => { m.laps += 1; m.last = last; });
   write(KEY, { ...flow.newProgress(), term });
 }
 

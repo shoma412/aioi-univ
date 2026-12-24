@@ -72,7 +72,7 @@ browserTest('4章：画面の操作だけで最後まで進める', async (page)
   assert.equal(await page.textContent('.error'), '閲覧コードが正しくありません。');
   await page.fill('main .entry input', ' ｃｈｏｏｓｅ ');
   await page.click('main .entry button');
-  assert.match(await main(page), /森下さんへ。[\s\S]*次の私に、選ばせてあげて。/);
+  assert.match(await main(page), /森下さんへ。[\s\S]*残しました。図の下の小さな文字も、穴の開いた紙も、私が残したものです。次の私に、選ばせてあげて。/);
   assert.ok((await flags(page)).includes('record6'));
   await page.reload();
   assert.match(await main(page), /森下さんへ。/);

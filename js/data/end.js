@@ -12,6 +12,8 @@ export const END = {
   back: '掲示板へ戻る',
   again: '最初から遊ぶ',
   now: '第8期　観察中',
+  before: '前回',
+  this: '今回',
   sooner: '前回より早い。',
   title: '藍生大学 公式サイト',
   fin: '完',
