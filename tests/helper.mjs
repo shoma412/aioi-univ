@@ -73,3 +73,10 @@ export async function drag(page, handle, dx, dy) {
   await page.mouse.move(x + dx, y + dy, { steps: 8 });
   await page.mouse.up();
 }
+
+// 最後の画面の動きを終わらせる
+export async function finishEnd(page) {
+  await page.waitForSelector('.end', { state: 'attached' });
+  await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
+  await page.waitForFunction(() => !document.getElementById('app').childElementCount);
+}

@@ -44,7 +44,7 @@ export function cleanProgress(raw) {
   return {
     ...base,
     term: raw.term === 8 ? 8 : 7,
-    ending: raw.ending === 'stay' ? 'stay' : null,
+    ending: ['stay', 'done'].includes(raw.ending) ? raw.ending : null,
     posted: raw.posted === true,
     seen: steps(raw.seen),
     flags: steps(raw.flags),

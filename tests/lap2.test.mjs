@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { STEP_IDS } from '../js/core/flow.js';
-import { browserTest, saved, startFrom } from './helper.mjs';
+import { browserTest, finishEnd, saved, startFrom } from './helper.mjs';
 
 const main = (page) => page.textContent('main');
 const observes = (page) => page.locator('.timetable a:text-is("観察実習")').count();
@@ -17,6 +17,8 @@ browserTest('2周目：確定した後は、新しい学籍番号で時間割ま
   assert.equal(await page.textContent('.visits'), '閲覧者数：1,976');
   await page.goto('record.html?id=07-118');
   await page.click('button:text-is("確定する")');
+  await finishEnd(page);
+  await page.click('.end button');
   await page.waitForSelector('#hero');
   assert.equal(await page.textContent('.visits'), '閲覧者数：1,977');
   assert.match(await page.textContent('.alert'), /2027年2月5日（金）まで/);
@@ -76,6 +78,8 @@ browserTest('2周目：確定しなかった後は、一言が残っている', 
   await page.waitForSelector('.word input');
   await page.fill('.word input', '眠れなくても、大丈夫。');
   await page.click('.word button');
+  await finishEnd(page);
+  await page.click('.end button:text-is("掲示板へ戻る")');
   await page.waitForSelector('.word .post');
   assert.doesNotMatch(await main(page), /覚えはありません/);
   await restart(page);

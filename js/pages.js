@@ -10,8 +10,8 @@ import { englishNewsFor, newsFor, searchUnlisted, unlistedFor } from './core/new
 import { search } from './core/search.js';
 import { boot, lang, render } from './core/shell.js';
 import { has, isOpen, isReload, mark, progress, shows, update } from './core/state.js';
-import { normalizeNumber } from './core/text.js';
-import { POSTS } from './data/board.js';
+import { misread, normalizeNumber } from './core/text.js';
+import { LAST_POST, POSTS } from './data/board.js';
 import { CATEGORIES } from './data/news.js';
 import { EN, JA } from './data/pages.js';
 import { CARD } from './data/record.js';
@@ -194,11 +194,14 @@ function board() {
     readHints(p);
     if (!isReload()) p.count.board += 1;
   });
+  const last = progress().ending && progress().posted;
+  const shown = (x) => post(last && x.fades ? { ...x, text: misread(x.text.replace(/。$/, '')) } : x);
   render({ title: '学生掲示板', body: [
     h('h1', {}, '学生掲示板'),
     progress().ending ? wordBox() : leftWord(),
+    last && post(LAST_POST),
     postedHints(progress()).reverse().map((x) => post({ ...x, date: '12.24' })),
-    POSTS.filter((x) => !x.after || shows(x.after)).map(post),
+    POSTS.filter((x) => !x.after || shows(x.after)).map(shown),
   ] });
   if (shows('login')) drawLower();
   return undefined;

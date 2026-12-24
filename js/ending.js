@@ -1,8 +1,10 @@
 // 最後の記録と、選んだ後の掲示板
 import { post } from './board.js';
 import { h } from './core/dom.js';
+import { sleep, stop } from './core/end.js';
 import { rows } from './core/generic.js';
-import { memory, progress, restart, update, updateMemory } from './core/state.js';
+import { askRestart } from './core/shell.js';
+import { memory, progress, update, updateMemory } from './core/state.js';
 import { clock } from './core/time.js';
 import { CLOSED, QUESTION, REMARK, WORD } from './data/ending.js';
 import { LEFT_NOTE } from './data/term.js';
@@ -31,7 +33,7 @@ export function finalRecord() {
     button('この記録を共有する', () => go(`share.html?t=${seconds}&h=${p.read.length}`)),
     !p.ending && h('div', { class: 'question' }, QUESTION.map((line) => h('p', {}, line)),
       h('div', { class: 'choices' },
-        button('確定する', () => { restart(8); go('index.html'); }),
+        button('確定する', () => { update((x) => { x.ending = 'done'; }); sleep(actions(p)); }),
         button('確定しない', () => { update((x) => { x.ending = 'stay'; }); go('board.html'); }))),
   ];
 }
@@ -57,7 +59,7 @@ export function wordBox() {
       if (!word) return;
       updateMemory((m) => { m.word = word; });
       update((p) => { p.posted = true; });
-      draw();
+      stop(askRestart);
     } }, input, h('button', {}, WORD.send)));
   };
   draw();

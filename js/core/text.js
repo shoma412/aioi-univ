@@ -12,8 +12,11 @@ export function normalizeNumber(value) {
   return normalize(value).replace(HYPHENS, '-');
 }
 
-// UTF-8 を別の文字コードとして読んだときの文字にする。長さは元の文に合わせる
-export function garbled(text) {
+// UTF-8 を別の文字コードとして読んだときの文字にする
+export function misread(text) {
   const wrong = new TextDecoder('shift_jis').decode(new TextEncoder().encode(text));
-  return wrong.replace(/[\uFFFD\uE000-\uF8FF\p{C}\s]/gu, '').slice(0, text.length);
+  return wrong.replace(/[\uFFFD\uE000-\uF8FF\p{C}\s]/gu, '');
 }
+
+// 長さを元の文に合わせたもの
+export const garbled = (text) => misread(text).slice(0, text.length);

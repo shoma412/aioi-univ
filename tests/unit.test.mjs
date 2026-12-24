@@ -5,7 +5,8 @@ import { HINT_AFTER, readHints, tick, unreadCount } from '../js/core/hints.js';
 import { cleanMemory } from '../js/core/memory.js';
 import { englishNewsFor, newsFor, searchUnlisted } from '../js/core/newsfeed.js';
 import { search } from '../js/core/search.js';
-import { garbled, normalize, normalizeNumber } from '../js/core/text.js';
+import { garbled, misread, normalize, normalizeNumber } from '../js/core/text.js';
+import { LAST_POST, POSTS } from '../js/data/board.js';
 import { HINTS } from '../js/data/hints.js';
 import { MEALS } from '../js/data/campus.js';
 import { CATEGORIES, NEWS } from '../js/data/news.js';
@@ -109,6 +110,28 @@ test('文字の乱れ：掲載するすべての題名が、空にならず元�
     const text = garbled(title);
     assert.ok(text.length > title.length / 2 && text.length <= title.length && text !== title, title);
   }
+});
+
+// 表示が変わった文字を、もう一度元の文字コードとして読む
+function restore(text) {
+  const table = new Map();
+  const decoder = new TextDecoder('shift_jis');
+  for (let a = 0x81; a <= 0xfc; a += 1) {
+    if (a >= 0xa1 && a <= 0xdf) table.set(decoder.decode(Uint8Array.of(a)), [a]);
+    else for (let b = 0x40; b <= 0xfc; b += 1) {
+      const c = decoder.decode(Uint8Array.of(a, b));
+      if (c.length === 1 && c !== '\uFFFD' && !table.has(c)) table.set(c, [a, b]);
+    }
+  }
+  return new TextDecoder().decode(Uint8Array.from([...text].flatMap((c) => table.get(c) ?? [c.charCodeAt(0)])));
+}
+
+test('掲示板：最後に加わる投稿は、文字を失わずに元へ戻せる', () => {
+  const text = restore(LAST_POST.text);
+  assert.match(text, /^[\p{Script=Han}\p{Script=Hiragana}]+$/u);
+  assert.equal(misread(text), LAST_POST.text);
+  const whole = POSTS.filter((x) => x.fades).map((x) => x.text.replace(/。$/, '')).filter((x) => restore(misread(x)) === x);
+  assert.equal(whole.length, 1);
 });
 
 test('周回の記憶：壊れた保存データは安全に読み直す', () => {

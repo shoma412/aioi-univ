@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { browserTest, drag, setHidden } from './helper.mjs';
+import { browserTest, drag, finishEnd, setHidden } from './helper.mjs';
 
 // 何もない状態から、画面の操作とアドレスの書き換えだけで最後の記録まで進む
 async function play(page, context) {
@@ -103,6 +103,8 @@ async function play(page, context) {
 browserTest('通し：最初から遊び、確定して次の学期へ進む', async (page, context) => {
   await play(page, context);
   await page.click('button:text-is("確定する")');
+  await finishEnd(page);
+  await page.click('.end button');
   await page.waitForSelector('#hero');
   await page.click('.quick a:has-text("履修登録の確認")');
   await page.fill('#student-id', '26-08-118');
@@ -120,6 +122,8 @@ browserTest('通し：保存できない環境でも、確定しない結末ま�
   await page.click('button:text-is("確定しない")');
   await page.fill('.word input', 'またね');
   await page.click('.word button');
+  await finishEnd(page);
+  await page.click('.end button:text-is("掲示板へ戻る")');
   await page.waitForSelector('.word .post');
   page.once('dialog', (d) => d.accept());
   await page.click('#restart');

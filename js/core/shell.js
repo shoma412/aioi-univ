@@ -2,6 +2,7 @@
 import { FOOT, NAV, TOP } from '../data/site.js';
 import { watchEmblem } from './devtool.js';
 import { h, params, svg } from './dom.js';
+import { sleep } from './end.js';
 import { noise } from './garble.js';
 import { unreadCount } from './hints.js';
 import { titleOf, url } from './links.js';
@@ -82,7 +83,7 @@ function footer() {
       h('button', { type: 'button', id: 'restart', onclick: askRestart }, t('最初から遊ぶ', 'Start over'))));
 }
 
-function askRestart() {
+export function askRestart() {
   if (!window.confirm(t('進み具合を消して、最初から始めます。よろしいですか？', 'Your progress will be cleared. Start over?'))) return;
   restart();
   location.href = url('home', lang);
@@ -114,9 +115,15 @@ export function greetOnce() {
 
 // data-page に対応する処理を動かす
 export function boot(pages) {
-  pages[document.body.dataset.page]();
-  startClock(showUnread);
-  // ほかのタブで変わったときと、戻るボタンで復元されたときに表示を合わせる
-  window.addEventListener('storage', showUnread);
+  // 戻るボタンで復元されたときに表示を合わせる
   window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+  const { page } = document.body.dataset;
+  if (progress().ending === 'done' && page !== 'share') {
+    sleep();
+    return;
+  }
+  pages[page]();
+  startClock(showUnread);
+  // ほかのタブで変わったときに表示を合わせる
+  window.addEventListener('storage', showUnread);
 }

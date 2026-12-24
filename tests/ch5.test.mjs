@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { STEP_IDS } from '../js/core/flow.js';
-import { browserTest, saved, startBefore, startFrom } from './helper.mjs';
+import { browserTest, finishEnd, saved, startBefore, startFrom } from './helper.mjs';
 
 const done = { active: 3723_400, hints: ['c1', 'c3'], read: ['c1', 'c3'], linkAt: '09:05', once: ['print'], count: { board: 4, address: 2 } };
 const main = (page) => page.textContent('main');
@@ -40,6 +40,10 @@ browserTest('5章：確定しないと、一言を残せる', async (page) => {
   assert.equal(await page.locator('.word input').count(), 1);
   await page.fill('.word input', '<b>またね</b>');
   await page.click('.word button');
+  await finishEnd(page);
+  assert.match(await page.textContent('.end'), /^観察は中止されました。第7期の記録は、ここで途切れています。閲覧者数：2掲示板へ戻る最初から遊ぶ藍生大学　第7期　終$/);
+  await page.click('.end button:text-is("掲示板へ戻る")');
+  await page.waitForSelector('.word .post');
   assert.match(await page.textContent('.word .post'), /日向 律　12\.24<b>またね<\/b>/);
   await page.reload();
   assert.equal(await page.locator('.word input').count(), 0);
@@ -49,10 +53,54 @@ browserTest('5章：確定しないと、一言を残せる', async (page) => {
   assert.equal(await page.locator('main button').count(), 1);
 });
 
+browserTest('5章：終わりの画面の後の掲示板', async (page) => {
+  const posts = () => page.$$eval('main > .post', (l) => l.map((x) => x.textContent));
+  await startFrom(page, STEP_IDS, { ...done, ending: 'stay' });
+  await page.goto('board.html');
+  const before = await posts();
+  assert.ok(before.every((x) => !x.includes('縺')));
+  await page.fill('.word input', 'またね');
+  await page.click('.word button');
+  await finishEnd(page);
+  await page.click('.end button:text-is("掲示板へ戻る")');
+  await page.waitForSelector('.word .post');
+  const after = await posts();
+  assert.equal(after.length, before.length + 1);
+  assert.equal(after.filter((x) => x.includes('縺')).length, 4);
+  assert.ok(!before.includes(after[0]) && after[0].startsWith('匿名　12.24'));
+  // 次の周には残らない
+  page.once('dialog', (d) => d.accept());
+  await page.click('#restart');
+  await page.waitForSelector('#hero');
+  await page.goto('board.html');
+  assert.ok((await posts()).every((x) => !x.includes('縺')));
+});
+
 browserTest('5章：確定すると、次の学期が始まる', async (page) => {
   await startFrom(page, STEP_IDS, done);
   await page.goto('record.html?id=07-118');
   await page.click('button:text-is("確定する")');
+  // 暗くなる間は、ボタンも下のページも押せない
+  assert.equal(await page.locator('.end button').isVisible(), false);
+  assert.equal(await page.locator('#app').evaluate((e) => e.inert), true);
+  assert.equal(await page.locator('.end .lines p').count(), 6);
+  await finishEnd(page);
+  assert.equal(await page.locator('.end .leave').isVisible(), false);
+  assert.match(await page.textContent('.end'), /おやすみなさい。今度は、眠れますように。目を覚ます藍生大学　第7期　終$/);
+
+  // 押すまでは終わりの画面のまま。共有ページだけは開ける
+  for (const path of ['record.html?id=07-118', 'index.html', 'board.html']) {
+    await page.goto(path);
+    await finishEnd(page);
+    assert.equal(await page.locator('.end .lines').count(), 0);
+    assert.equal(await page.locator('.end button').isVisible(), true);
+  }
+  await page.goto('share.html?t=10&h=0');
+  assert.equal(await page.locator('.end').count(), 0);
+  await page.goto('index.html');
+  assert.equal((await saved(page)).term, 7);
+  await finishEnd(page);
+  await page.click('.end button');
   await page.waitForSelector('#hero');
   const p = await saved(page);
   assert.equal(p.term, 8);
