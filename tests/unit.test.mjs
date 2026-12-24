@@ -7,8 +7,10 @@ import { newsFor, searchUnlisted } from '../js/core/newsfeed.js';
 import { search } from '../js/core/search.js';
 import { normalize, normalizeNumber } from '../js/core/text.js';
 import { HINTS } from '../js/data/hints.js';
+import { MEALS } from '../js/data/campus.js';
 import { CATEGORIES, NEWS } from '../js/data/news.js';
 import { EN, JA } from '../js/data/pages.js';
+import { STUDENTS } from '../js/data/roster.js';
 import { FILES } from '../js/data/site.js';
 
 test('進行：順番どおりなら最後まで有効になる', () => {
@@ -156,6 +158,12 @@ test('お知らせ：一覧に載らないものは、決まった言葉でだ�
 test('一般ページ：リンク先がすべてある', () => {
   for (const page of Object.values(JA)) for (const k of page.links) assert.ok(JA[k] || FILES[k], k);
   for (const page of Object.values(EN)) for (const k of page.links) assert.ok(EN[k] || k === 'news', k);
+});
+
+test('寄り道：利用履歴は、名簿にいる学生だけで新しい順', () => {
+  const ids = new Set(STUDENTS.map(([no]) => no));
+  for (const [, no] of MEALS) assert.ok(ids.has(no) && !no.endsWith('118'), no);
+  assert.deepEqual(MEALS.map(([d]) => d), MEALS.map(([d]) => d).sort().reverse());
 });
 
 test('一般ページ：制作用の言葉が残っていない', () => {

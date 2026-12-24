@@ -8,7 +8,7 @@ export function rows(list) {
   return h('dl', { class: 'rows' }, list.map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, v))));
 }
 
-// more は、進み具合で増える行とリンク
+// more は、進み具合で増える行とリンク（extra は URL と題名の組）
 export function genericPage(key, more = {}) {
   const page = (lang === 'en' ? EN : JA)[key];
   if (!page || !Object.hasOwn(lang === 'en' ? EN : JA, key)) return notFound();
@@ -19,7 +19,8 @@ export function genericPage(key, more = {}) {
       page.img && h('img', { class: 'wide', src: `img/${page.img}.jpg`, alt: '' }),
       page.text.map((p) => h('p', {}, p)),
       (page.rows || more.rows) && rows([...(page.rows ?? []), ...(more.rows ?? [])]),
-      h('div', { class: 'links' }, [...page.links, ...(more.links ?? [])].map((k) => h('a', { href: url(k, lang) }, `${titleOf(k, lang)} →`))),
+      h('div', { class: 'links' }, [...page.links, ...(more.links ?? [])].map((k) => h('a', { href: url(k, lang) }, `${titleOf(k, lang)} →`)),
+        more.extra?.map(([href, name]) => h('a', { href }, `${name} →`))),
     ],
   });
 }

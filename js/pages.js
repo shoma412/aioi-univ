@@ -112,6 +112,9 @@ function general() {
     if (!has('lablink')) return notFound();
     return genericPage(key, { rows: has('message') ? [['Current term', '7']] : null });
   }
+  if (!en && key === 'life' && shows('login')) {
+    return genericPage(key, { extra: [['meals.html', '学生食堂の利用履歴'], ['reissue.html', '学生証の再発行']] });
+  }
   return genericPage(key);
 }
 
