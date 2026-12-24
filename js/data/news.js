@@ -315,6 +315,7 @@ export const ADDED = [
 
 // 進み具合で変わる題名
 export const CHANGED = [
+  { id: 95, term: 8, title: "履修登録の確認は2027年2月5日（金）までです" },
   { id: 81, after: 'observe', title: "眠れない日が続いている方へ" },
   { id: 98, after: 'log', title: "後期の時間割を、もう一度公開しました" },
   { id: 95, after: 'lablink', title: "履修登録の確認は、今回も12月25日（金）までです" },

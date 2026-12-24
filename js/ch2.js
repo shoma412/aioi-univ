@@ -2,6 +2,7 @@
 import { h, params } from './core/dom.js';
 import { firstTime, seenBefore, shake } from './core/effects.js';
 import { genericPage, notFound, rows } from './core/generic.js';
+import { mySubjects } from './core/lap.js';
 import { url } from './core/links.js';
 import { boot, greetOnce, lang, render } from './core/shell.js';
 import { countAddress, has, isOpen, isReload, mark } from './core/state.js';
@@ -16,7 +17,7 @@ function timetable() {
   mark('timetable');
   const days = ['月', '火', '水', '木', '金'];
   const cell = (day, slot) => {
-    const s = SUBJECTS.find((x) => x.day === day && x.slot === slot);
+    const s = mySubjects().find((x) => x.day === day && x.slot === slot);
     return h('td', {}, s && h('a', { href: s.href ?? `subject.html?code=${s.code}` }, s.name));
   };
   return render({ title: '時間割', crumbs: [['学生生活', url('life')]], body: [

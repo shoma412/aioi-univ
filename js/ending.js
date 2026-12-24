@@ -5,6 +5,7 @@ import { rows } from './core/generic.js';
 import { memory, progress, restart, update, updateMemory } from './core/state.js';
 import { clock } from './core/time.js';
 import { CLOSED, QUESTION, REMARK, WORD } from './data/ending.js';
+import { LEFT_NOTE } from './data/term.js';
 
 // 実際に数えた値だけを並べる。0回のものは出さない
 export function actions(p) {
@@ -33,6 +34,12 @@ export function finalRecord() {
         button('確定する', () => { restart(8); go('index.html'); }),
         button('確定しない', () => { update((x) => { x.ending = 'stay'; }); go('board.html'); }))),
   ];
+}
+
+// 前の周で残した一言
+export function leftWord() {
+  const { word } = memory();
+  return word && [post({ who: '日向 律', date: LEFT_NOTE.date, text: word }), h('p', { class: 'left-note' }, LEFT_NOTE.after)];
 }
 
 // 確定しなかった後だけ、掲示板の一番上に出る欄

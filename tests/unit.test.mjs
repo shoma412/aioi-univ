@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { STEP_IDS, cleanProgress, has, isOpen, mark, newProgress, nextStep } from '../js/core/flow.js';
 import { HINT_AFTER, readHints, tick, unreadCount } from '../js/core/hints.js';
+import { cleanMemory } from '../js/core/memory.js';
 import { newsFor, searchUnlisted } from '../js/core/newsfeed.js';
 import { search } from '../js/core/search.js';
 import { normalize, normalizeNumber } from '../js/core/text.js';
@@ -86,6 +87,23 @@ test('経過時間：最後の段階の後は進まない', () => {
   p.flags = [...STEP_IDS];
   tick(p, 1000);
   assert.equal(p.active, 1000);
+});
+
+test('進行：後の学期は時間割までで止まる', () => {
+  const p = { ...newProgress(), term: 8 };
+  assert.equal(isOpen(p, 'login'), true);
+  assert.equal(isOpen(p, 'timetable'), false);
+  for (const id of STEP_IDS) mark(p, id);
+  assert.deepEqual(p.flags, ['history', 'faculty', 'notice', 'login', 'timetable']);
+  tick(p, HINT_AFTER * 2);
+  assert.deepEqual([p.hints.length, p.active], [0, 0]);
+  assert.equal(newsFor(p).length, 100);
+});
+
+test('周回の記憶：壊れた保存データは安全に読み直す', () => {
+  const base = { v: 1, laps: 0, word: '' };
+  for (const raw of [null, 3, {}, { v: 2, laps: 5 }, { v: 1, laps: -1, word: 9 }]) assert.deepEqual(cleanMemory(raw), base);
+  assert.equal(cleanMemory({ v: 1, laps: 2, word: 'あ'.repeat(99) }).word.length, 40);
 });
 
 test('検索：題名の一部で見つかり、全角と半角を区別しない', () => {

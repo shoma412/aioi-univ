@@ -3,11 +3,12 @@ import { drawLower, linkOpened, post } from './board.js';
 import { h, params, svg } from './core/dom.js';
 import { genericPage, notFound } from './core/generic.js';
 import { postedHints, readHints } from './core/hints.js';
+import { term, viewers } from './core/lap.js';
 import { newsUrl, titleOf, url } from './core/links.js';
 import { newsFor, searchUnlisted, unlistedFor } from './core/newsfeed.js';
 import { search } from './core/search.js';
 import { boot, lang, render } from './core/shell.js';
-import { has, isOpen, isReload, mark, progress, update } from './core/state.js';
+import { has, isOpen, isReload, mark, progress, shows, update } from './core/state.js';
 import { normalizeNumber } from './core/text.js';
 import { POSTS } from './data/board.js';
 import { CATEGORIES, NEWS } from './data/news.js';
@@ -15,7 +16,7 @@ import { EN, JA } from './data/pages.js';
 import { CARD } from './data/record.js';
 import { FILES, TITLES } from './data/site.js';
 import { SUBJECTS } from './data/subjects.js';
-import { wordBox } from './ending.js';
+import { leftWord, wordBox } from './ending.js';
 
 const en = lang === 'en';
 const t = (ja, english) => (en ? english : ja);
@@ -69,8 +70,9 @@ function home() {
         h('img', { id: 'hero', src: has('message') ? 'img/night.jpg' : 'img/hero.jpg', alt: '藍生大学の正門と並木道' }),
         h('div', {}, h('h1', {}, '学び、つながり、未来へ。'), h('p', {}, '藍生大学は、創立50周年を迎えました。'))),
       h('section', { class: 'wrap' },
+        h('div', { class: 'visits' }, `閲覧者数：${viewers()}`),
         h('div', { class: 'alert' }, h('strong', {}, '重要'),
-          h('span', {}, '在学生の方へ：後期の履修登録内容の確認は ', h('b', {}, '12月25日（金）まで'), ' です。')),
+          h('span', {}, '在学生の方へ：後期の履修登録内容の確認は ', h('b', {}, `${term().limitDay}まで`), ' です。')),
         h('div', { class: 'quick-title' }, '在学生向けメニュー'),
         h('div', { class: 'quick' },
           quick('rishu', '履修登録の確認', '後期の登録内容を確認'),
@@ -190,11 +192,11 @@ function board() {
   });
   render({ title: '学生掲示板', body: [
     h('h1', {}, '学生掲示板'),
-    progress().ending && wordBox(),
+    progress().ending ? wordBox() : leftWord(),
     postedHints(progress()).reverse().map((x) => post({ ...x, date: '12.24' })),
-    POSTS.filter((x) => !x.after || has(x.after)).map(post),
+    POSTS.filter((x) => !x.after || shows(x.after)).map(post),
   ] });
-  if (has('login')) drawLower();
+  if (shows('login')) drawLower();
   return undefined;
 }
 

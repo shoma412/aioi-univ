@@ -60,6 +60,7 @@ main p { margin: 0 0 12px; }
 .hero div { position: absolute; left: 24px; bottom: 36px; background: rgba(23, 69, 107, .92); color: #fff; padding: 16px 36px; }
 .hero h1 { margin: 0; font-size: 32px; letter-spacing: 2px; color: #fff; }
 .hero p { margin: 0; font-size: 13px; }
+.visits { margin-top: 6px; text-align: right; font-size: 11px; color: var(--faint); }
 .alert { display: flex; margin-top: 28px; border: 2px solid var(--alert); font-size: 14px; }
 .alert strong { flex: none; background: var(--alert); color: #fff; padding: 10px 20px; }
 .alert span { padding: 10px 20px; }
@@ -194,6 +195,7 @@ button.button:hover { background: var(--pale); }
 .question p { margin: 0; }
 .choices { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px; }
 main [role='status'] { margin-top: 18px; }
+.left-note { margin: 8px 0 20px !important; font-size: 13px; color: var(--faint); }
 .word { margin-bottom: 24px; border: 1px solid var(--line); background: #f7f9fc; padding: 16px 20px; }
 .word .entry input { flex: 0 1 420px; }
 .word .post { border: 0; padding: 0; }

@@ -60,12 +60,21 @@ export function cleanProgress(raw) {
   };
 }
 
+// 後の学期で進めるのは、ここまで
+const LATER_STEPS = ['history', 'faculty', 'notice', 'login', 'timetable'];
+
 export function has(progress, id) {
   return progress.flags.includes(id);
 }
 
+// 進み具合で増える文章を出してよいか。後の学期では増やさない
+export function shows(progress, id) {
+  return progress.term === 7 && has(progress, id);
+}
+
 // 前の段階がすべて終わっているか
 export function isOpen(progress, id) {
+  if (progress.term !== 7) return LATER_STEPS.includes(id) && (id !== 'timetable' || has(progress, 'login'));
   return byId.get(id).needs.every((n) => has(progress, n));
 }
 
@@ -73,6 +82,7 @@ export function isOpen(progress, id) {
 // 新しく有効になったものがあれば true
 export function mark(progress, id) {
   if (!byId.has(id)) throw new Error(`unknown step: ${id}`);
+  if (progress.term !== 7 && !LATER_STEPS.includes(id)) return false;
   if (!progress.seen.includes(id)) progress.seen.push(id);
   let changed = false;
   for (const step of STEPS) {

@@ -1,13 +1,11 @@
 // 1章の画面
 import { h } from './core/dom.js';
 import { genericPage, rows } from './core/generic.js';
+import { mySubjects, term } from './core/lap.js';
 import { url } from './core/links.js';
 import { boot, lang, render } from './core/shell.js';
 import { has, isOpen, mark } from './core/state.js';
 import { normalizeNumber } from './core/text.js';
-import { SUBJECTS } from './data/subjects.js';
-
-const STUDENT_ID = '26-07-118';
 
 function login() {
   if (has('login')) return registered();
@@ -15,7 +13,7 @@ function login() {
   const error = h('p', { class: 'error', role: 'alert' });
   const send = (e) => {
     e.preventDefault();
-    if (normalizeNumber(input.value) === STUDENT_ID && isOpen('login')) {
+    if (normalizeNumber(input.value) === term().id && isOpen('login')) {
       mark('login');
       registered();
       window.scrollTo(0, 0);
@@ -26,7 +24,7 @@ function login() {
   input.addEventListener('input', () => { error.textContent = ''; });
   return render({ title: '履修登録の確認', crumbs: [['学生生活', url('life')]], body: [
     h('h1', {}, '履修登録の確認'),
-    h('p', { class: 'notice' }, '【重要】後期履修登録の確認期限は12月25日です。期限までに学籍番号を入力して確認してください。'),
+    h('p', { class: 'notice' }, `【重要】後期履修登録の確認期限は${term().limit}です。期限までに学籍番号を入力して確認してください。`),
     h('form', { class: 'panel', onsubmit: send },
       h('label', { for: 'student-id' }, '学籍番号'),
       h('p', {}, '学籍番号は「年度-学科番号-個人番号」の形式で入力してください。'),
@@ -37,12 +35,12 @@ function login() {
 
 function registered() {
   const order = '月火水木金';
-  const list = [...SUBJECTS].sort((a, b) => order.indexOf(a.day) - order.indexOf(b.day) || a.slot - b.slot);
+  const list = [...mySubjects()].sort((a, b) => order.indexOf(a.day) - order.indexOf(b.day) || a.slot - b.slot);
   return render({ title: '履修登録内容', crumbs: [['学生生活', url('life')]], body: [
     h('h1', {}, '履修登録内容'),
-    h('p', {}, '日向 律　26-07-118　共生科学部 社会共生学科'),
+    h('p', {}, `日向 律　${term().id}　共生科学部 社会共生学科`),
     rows(list.map((s) => [`${s.day}${s.slot}`, h('a', { href: s.href ?? `subject.html?code=${s.code}` }, s.name)])),
-    h('p', { class: 'notice' }, '確認期限：12月25日（金）'),
+    h('p', { class: 'notice' }, `確認期限：${term().limitDay}`),
   ] });
 }
 
@@ -65,7 +63,7 @@ function faculty() {
     rows([
       ['学科番号 05', '共生科学部 人間社会学科'],
       ['学科番号 06', '情報科学部 情報科学科'],
-      ['学科番号 07', '共生科学部 社会共生学科'],
+      [`学科番号 ${term().department}`, '共生科学部 社会共生学科'],
     ]),
     h('div', { class: 'links' }, [['kyosei', '共生科学部'], ['joho', '情報科学部'], ['graduate', '大学院 総合研究科']]
       .map(([key, name]) => h('a', { href: url(key) }, `${name} →`))),

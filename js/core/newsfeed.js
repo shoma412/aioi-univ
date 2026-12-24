@@ -1,9 +1,9 @@
 // 進み具合に合わせたお知らせの一覧
 import { ADDED, CHANGED, NEWS, UNLISTED } from '../data/news.js';
-import { has } from './flow.js';
+import { shows } from './flow.js';
 import { normalize } from './text.js';
 
-const ready = (progress) => (item) => has(progress, item.after);
+const ready = (progress) => (item) => (item.term ? item.term === progress.term : shows(progress, item.after));
 
 // 件数は増やさず、増えた分だけ一番古いものを外す
 export function newsFor(progress) {

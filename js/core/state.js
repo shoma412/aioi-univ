@@ -20,6 +20,7 @@ export function update(change) {
 }
 
 export const has = (id) => flow.has(progress(), id);
+export const shows = (id) => flow.shows(progress(), id);
 export const isOpen = (id) => flow.isOpen(progress(), id);
 export const mark = (id) => update((p) => flow.mark(p, id));
 

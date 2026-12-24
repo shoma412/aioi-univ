@@ -29,3 +29,6 @@ export const SUBJECTS = [
     about: "体を動かしながら、協力することを学びます。" },
   { day: "木", slot: 4, name: "観察実習", href: 'subject.html?term=zenki' },
 ];
+
+// 2周目から増えるもの
+export const EXTRA = { day: "木", slot: 5, name: "観察実習", href: 'subject.html?term=zenki' };
