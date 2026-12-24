@@ -8,7 +8,8 @@ export function rows(list) {
   return h('dl', { class: 'rows' }, list.map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, v))));
 }
 
-export function genericPage(key) {
+// more は、進み具合で増える行とリンク
+export function genericPage(key, more = {}) {
   const page = (lang === 'en' ? EN : JA)[key];
   if (!page || !Object.hasOwn(lang === 'en' ? EN : JA, key)) return notFound();
   return render({
@@ -17,10 +18,18 @@ export function genericPage(key) {
       h('h1', {}, page.title),
       page.img && h('img', { class: 'wide', src: `img/${page.img}.jpg`, alt: '' }),
       page.text.map((p) => h('p', {}, p)),
-      page.rows && rows(page.rows),
-      h('div', { class: 'links' }, page.links.map((k) => h('a', { href: url(k, lang) }, `${titleOf(k, lang)} →`))),
+      (page.rows || more.rows) && rows([...(page.rows ?? []), ...(more.rows ?? [])]),
+      h('div', { class: 'links' }, [...page.links, ...(more.links ?? [])].map((k) => h('a', { href: url(k, lang) }, `${titleOf(k, lang)} →`))),
     ],
   });
+}
+
+// まだ開けないページ
+export function denied() {
+  if (lang === 'en') return notFound();
+  const title = 'ページが表示できません';
+  render({ title, body: [h('h1', {}, title), h('p', { class: 'deny' }, 'あなたは、まだそれを知らないはずです。')] });
+  return undefined;
 }
 
 export function notFound() {

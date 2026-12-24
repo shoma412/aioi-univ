@@ -102,6 +102,11 @@ function general() {
   // 専用のファイルがあるページは、そちらを開く
   if (!en && Object.hasOwn(FILES, key ?? '')) return location.replace(url(key));
   if (!en && params.get('ref') === 'board' && document.referrer.includes('board.html')) linkOpened();
+  if (en && key === 'research' && has('lablink')) return genericPage(key, { links: ['lab_taiwa'] });
+  if (en && key === 'lab_taiwa') {
+    if (!has('lablink')) return notFound();
+    return genericPage(key, { rows: has('message') ? [['Current term', '7']] : null });
+  }
   return genericPage(key);
 }
 
@@ -166,6 +171,7 @@ function newsDetail(id) {
   return render({ title, crumbs: [[t('お知らせ', 'News'), url('news', lang)]], body: [
     h('h1', {}, title),
     h('p', { class: 'meta' }, `${item.date}${t('　', ' / ')}${catName(item.cat)}`),
+    item.img && h('img', { class: 'photo', src: `img/${item.img}.jpg`, alt: '' }),
     body.map((p) => h('p', {}, p)),
     h('p', { class: 'back' }, h('a', { href: url('news', lang) }, t('← お知らせ一覧へ戻る', '← Back to News'))),
   ] });
@@ -193,7 +199,7 @@ function board() {
 function searchItems() {
   const newsItems = allNews().map((n) => ({ title: newsTitle(n), href: newsUrl(n, lang) }));
   if (en) {
-    return [...Object.keys(EN).filter((k) => k !== 'english').map((k) => ({ title: EN[k].title, href: url(k, 'en') })), ...newsItems];
+    return [...Object.keys(EN).filter((k) => k !== 'english' && k !== 'lab_taiwa').map((k) => ({ title: EN[k].title, href: url(k, 'en') })), ...newsItems];
   }
   const keys = [...Object.keys(TITLES), ...Object.keys(JA)];
   const subjects = has('login') ? SUBJECTS.filter((s) => s.code) : [];
