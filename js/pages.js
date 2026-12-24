@@ -5,13 +5,13 @@ import { genericPage, notFound } from './core/generic.js';
 import { postedHints, readHints } from './core/hints.js';
 import { term, viewers } from './core/lap.js';
 import { newsUrl, titleOf, url } from './core/links.js';
-import { newsFor, searchUnlisted, unlistedFor } from './core/newsfeed.js';
+import { englishNewsFor, newsFor, searchUnlisted, unlistedFor } from './core/newsfeed.js';
 import { search } from './core/search.js';
 import { boot, lang, render } from './core/shell.js';
 import { has, isOpen, isReload, mark, progress, shows, update } from './core/state.js';
 import { normalizeNumber } from './core/text.js';
 import { POSTS } from './data/board.js';
-import { CATEGORIES, NEWS } from './data/news.js';
+import { CATEGORIES } from './data/news.js';
 import { EN, JA } from './data/pages.js';
 import { CARD } from './data/record.js';
 import { FILES, TITLES } from './data/site.js';
@@ -22,7 +22,7 @@ const en = lang === 'en';
 const t = (ja, english) => (en ? english : ja);
 const catName = (cat) => (en ? CATEGORIES.find(([ja]) => ja === cat)[1] : cat);
 const newsTitle = (item) => (en ? item.en : item.title);
-const allNews = () => (en ? NEWS : newsFor(progress()));
+const allNews = () => (en ? englishNewsFor : newsFor)(progress());
 
 function newsRow(item) {
   return h('a', { class: 'news-row', href: newsUrl(item, lang) },

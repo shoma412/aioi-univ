@@ -224,7 +224,7 @@ export const EN = {
   rishu: { title: "Course Registration",
     text: ["Please check your registered courses before the deadline.", "This online service is available in Japanese only."],
     rows: [
-      ["Fall semester deadline", "Friday, December 25"],
+      ["Fall semester deadline", (term) => term.limitEnglish],
       ["Inquiries", "Academic Affairs Office"],
     ],
     links: ["jikanwari"] },

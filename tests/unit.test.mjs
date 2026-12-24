@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { STEP_IDS, cleanProgress, has, isOpen, mark, newProgress, nextStep } from '../js/core/flow.js';
 import { HINT_AFTER, readHints, tick, unreadCount } from '../js/core/hints.js';
 import { cleanMemory } from '../js/core/memory.js';
-import { newsFor, searchUnlisted } from '../js/core/newsfeed.js';
+import { englishNewsFor, newsFor, searchUnlisted } from '../js/core/newsfeed.js';
 import { search } from '../js/core/search.js';
 import { normalize, normalizeNumber } from '../js/core/text.js';
 import { HINTS } from '../js/data/hints.js';
@@ -100,6 +100,8 @@ test('進行：後の学期は時間割までで止まる', () => {
   tick(p, HINT_AFTER * 2);
   assert.deepEqual([p.hints.length, p.active], [0, 0]);
   assert.equal(newsFor(p).length, 100);
+  assert.equal(englishNewsFor(p).filter((n, i) => n.en !== NEWS[i].en).length, 1);
+  assert.deepEqual(englishNewsFor({ ...newProgress(), flags: [...STEP_IDS] }), NEWS);
 });
 
 test('周回の記憶：壊れた保存データは安全に読み直す', () => {

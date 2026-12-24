@@ -23,6 +23,15 @@ browserTest('2周目：確定した後は、新しい学籍番号で時間割ま
   assert.match(await page.getAttribute('#hero', 'src'), /hero/);
   await page.goto('news.html');
   assert.match(await page.textContent('.news-list'), /履修登録の確認は2027年2月5日（金）までです/);
+  // 英語版の締切もそろっている
+  await page.goto('news.html?lang=en');
+  assert.match(await page.textContent('.news-list'), /course registration by Friday, February 5, 2027/);
+  for (const path of ['news.html?id=95&lang=en', 'search.html?q=registration&lang=en', 'login.html?lang=en', 'page.html?p=rishu&lang=en']) {
+    await page.goto(path);
+    assert.match(await main(page), /Friday, February 5, 2027/, path);
+    assert.doesNotMatch(await main(page), /December 25/, path);
+  }
+
   await page.goto('faculty.html');
   assert.match(await main(page), /学科番号 08共生科学部 社会共生学科/);
   assert.doesNotMatch(await main(page), /07/);
@@ -54,6 +63,8 @@ browserTest('2周目：確定した後は、新しい学籍番号で時間割ま
   await restart(page);
   assert.equal((await saved(page)).term, 7);
   assert.equal(await page.textContent('.visits'), '閲覧者数：1,977');
+  await page.goto('login.html?lang=en');
+  assert.match(await main(page), /Friday, December 25/);
   await page.goto('faculty.html');
   assert.match(await main(page), /学科番号 07共生科学部 社会共生学科/);
 });

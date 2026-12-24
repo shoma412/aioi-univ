@@ -7,9 +7,17 @@ const ready = (progress) => (item) => (item.term ? item.term === progress.term :
 
 // 件数は増やさず、増えた分だけ一番古いものを外す
 export function newsFor(progress) {
-  const titles = new Map(CHANGED.filter(ready(progress)).map((c) => [c.id, c.title]));
-  const list = NEWS.map((n) => (titles.has(n.id) ? { ...n, title: titles.get(n.id) } : n));
-  return [...ADDED.filter(ready(progress)), ...list].slice(0, NEWS.length);
+  return [...ADDED.filter(ready(progress)), ...change(CHANGED.filter(ready(progress)))].slice(0, NEWS.length);
+}
+
+// 英語版は進み具合では変わらない。学期による違いだけを反映する
+export function englishNewsFor(progress) {
+  return change(CHANGED.filter((c) => c.term === progress.term));
+}
+
+function change(changes) {
+  const byId = new Map(changes.map(({ id, title, en }) => [id, en ? { title, en } : { title }]));
+  return NEWS.map((n) => (byId.has(n.id) ? { ...n, ...byId.get(n.id) } : n));
 }
 
 export function unlistedFor(progress) {
