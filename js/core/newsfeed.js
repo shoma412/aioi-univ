@@ -16,7 +16,7 @@ export function englishNewsFor(progress) {
 }
 
 function change(changes) {
-  const byId = new Map(changes.map(({ id, title, en }) => [id, en ? { title, en } : { title }]));
+  const byId = new Map(changes.map(({ id, title, en }) => [id, en ? { title, en, changed: true } : { title, changed: true }]));
   return NEWS.map((n) => (byId.has(n.id) ? { ...n, ...byId.get(n.id) } : n));
 }
 

@@ -5,7 +5,7 @@ import { HINT_AFTER, readHints, tick, unreadCount } from '../js/core/hints.js';
 import { cleanMemory } from '../js/core/memory.js';
 import { englishNewsFor, newsFor, searchUnlisted } from '../js/core/newsfeed.js';
 import { search } from '../js/core/search.js';
-import { normalize, normalizeNumber } from '../js/core/text.js';
+import { garbled, normalize, normalizeNumber } from '../js/core/text.js';
 import { HINTS } from '../js/data/hints.js';
 import { MEALS } from '../js/data/campus.js';
 import { CATEGORIES, NEWS } from '../js/data/news.js';
@@ -102,6 +102,13 @@ test('進行：後の学期は時間割までで止まる', () => {
   assert.equal(newsFor(p).length, 100);
   assert.equal(englishNewsFor(p).filter((n, i) => n.en !== NEWS[i].en).length, 1);
   assert.deepEqual(englishNewsFor({ ...newProgress(), flags: [...STEP_IDS] }), NEWS);
+});
+
+test('文字の乱れ：掲載するすべての題名が、空にならず元と変わる', () => {
+  for (const { title } of NEWS) {
+    const text = garbled(title);
+    assert.ok(text.length > title.length / 2 && text.length <= title.length && text !== title, title);
+  }
 });
 
 test('周回の記憶：壊れた保存データは安全に読み直す', () => {

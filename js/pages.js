@@ -1,6 +1,7 @@
 // トップ、一般ページ、お知らせ、掲示板、検索
 import { drawLower, linkOpened, post } from './board.js';
 import { h, params, svg } from './core/dom.js';
+import { noisy, noisyNews } from './core/garble.js';
 import { genericPage, notFound } from './core/generic.js';
 import { postedHints, readHints } from './core/hints.js';
 import { term, viewers } from './core/lap.js';
@@ -28,7 +29,7 @@ function newsRow(item) {
   return h('a', { class: 'news-row', href: newsUrl(item, lang) },
     h('span', { class: 'date' }, item.date),
     h('span', { class: 'cat' }, catName(item.cat)),
-    h('span', { class: 'title' }, newsTitle(item)));
+    h('span', { class: 'title' }, noisyNews(item, newsTitle(item))));
 }
 
 function chips(current, pick) {
@@ -68,7 +69,7 @@ function home() {
     body: [
       h('section', { class: 'wrap hero' },
         h('img', { id: 'hero', src: has('message') ? 'img/night.jpg' : 'img/hero.jpg', alt: '藍生大学の正門と並木道' }),
-        h('div', {}, h('h1', {}, '学び、つながり、未来へ。'), h('p', {}, '藍生大学は、創立50周年を迎えました。'))),
+        h('div', {}, h('h1', {}, noisy('学び、つながり、未来へ。')), h('p', {}, noisy('藍生大学は、創立50周年を迎えました。')))),
       h('section', { class: 'wrap' },
         h('div', { class: 'visits' }, `閲覧者数：${viewers()}`),
         h('div', { class: 'alert' }, h('strong', {}, '重要'),
@@ -83,8 +84,8 @@ function home() {
         h('div', { class: 'more' }, h('a', { href: url('news') }, 'お知らせ一覧へ →'))),
       h('section', { class: 'wrap' }, heading('学部・大学院', 'FACULTY'), h('div', { class: 'cards' },
         card('kyosei', 'kyosei', '共生科学部', '多様な存在がともに暮らす社会を考える。'),
-        card('joho', 'joho', '情報科学部', '人と計算機の関わりを学ぶ。'),
-        card('graduate', 'graduate', '大学院 総合研究科', '分野を越えた研究を進める。'))),
+        card('joho', 'joho', '情報科学部', noisy('人と計算機の関わりを学ぶ。')),
+        card('graduate', 'graduate', '大学院 総合研究科', noisy('分野を越えた研究を進める。')))),
       h('section', { class: 'wrap' }, heading('創立50周年', '50th ANNIVERSARY'), h('div', { class: 'feature' },
         h('img', { src: 'img/history.jpg', alt: '創立当時の校舎' }),
         h('div', {}, h('strong', {}, '半世紀の学びを、次の世代へ。'), h('p', {}, '開学から半世紀。記念誌と年表を公開しています。'),
@@ -92,7 +93,7 @@ function home() {
       h('section', { class: 'wrap' }, heading('キャンパスライフ', 'CAMPUS LIFE'), h('div', { class: 'cards' },
         card('library', 'library', '図書館', '平日は夜まで開館。個人席とグループ席があります。'),
         card('life', 'cafeteria', '学生食堂', '日替わり定食を手ごろな価格で。'),
-        card('life', 'courtyard', '中庭', '授業の合間に、多くの学生が集まる場所です。'))),
+        card('life', 'courtyard', '中庭', noisy('授業の合間に、多くの学生が集まる場所です。')))),
       h('section', { class: 'wrap' }, heading('入試情報', 'ADMISSIONS'), h('a', { class: 'visit', href: url('opencampus') },
         h('img', { src: 'img/visit.jpg', alt: 'キャンパスを訪れる高校生' }),
         h('span', {}, h('strong', {}, 'オープンキャンパス'), h('small', {}, '模擬授業と学内見学を予定しています。')))),

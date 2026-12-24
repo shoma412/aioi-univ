@@ -2,9 +2,11 @@
 import { FOOT, NAV, TOP } from '../data/site.js';
 import { watchEmblem } from './devtool.js';
 import { h, params, svg } from './dom.js';
+import { noise } from './garble.js';
 import { unreadCount } from './hints.js';
 import { titleOf, url } from './links.js';
 import { has, progress, restart, startClock } from './state.js';
+import { garbled } from './text.js';
 
 export const lang = params.get('lang') === 'en' ? 'en' : 'ja';
 const en = lang === 'en';
@@ -63,11 +65,16 @@ function studentMenu() {
   ];
 }
 
+// 先に乱れる項目。後の段階ではすべて乱れる
+const FIRST_NOISE = ['大学案内', 'president', 'idea', 'request'];
+
 function footer() {
+  const level = noise();
+  const show = (key, text) => (level === 2 || (level === 1 && FIRST_NOISE.includes(key)) ? garbled(text) : text);
   return h('footer', { class: 'foot' },
     h('div', { class: 'wrap cols' }, FOOT.map(([ja, english, keys]) => h('div', {},
-      h('div', { class: 'head' }, t(ja, english)),
-      keys.map((key) => h('a', { href: url(key, lang) }, titleOf(key, lang)))))),
+      h('div', { class: 'head' }, show(ja, t(ja, english))),
+      keys.map((key) => h('a', { href: url(key, lang) }, show(key, titleOf(key, lang))))))),
     h('div', { class: 'wrap legal' },
       h('span', {}, t('© 藍生大学', '© Aioi University')),
       h('span', { class: 'note' }, t('このサイトはゲーム用の架空の大学です。実在の団体とは関係ありません。',

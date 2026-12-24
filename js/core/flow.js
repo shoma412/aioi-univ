@@ -72,6 +72,12 @@ export function shows(progress, id) {
   return progress.term === 7 && has(progress, id);
 }
 
+// 文字の乱れの段階（0～2）。最後に選んだ後と、後の学期では乱さない
+export function noiseLevel(progress) {
+  if (progress.ending || !shows(progress, 'message')) return 0;
+  return has(progress, 'cover') ? 2 : 1;
+}
+
 // 前の段階がすべて終わっているか
 export function isOpen(progress, id) {
   if (progress.term !== 7) return LATER_STEPS.includes(id) && (id !== 'timetable' || has(progress, 'login'));
