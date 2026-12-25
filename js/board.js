@@ -2,7 +2,7 @@
 import { dot, h } from './core/dom.js';
 import { draggable } from './core/drag.js';
 import { has, mark, progress, update } from './core/state.js';
-import { AWAY_TITLE, LOWER, NOTICE, RECORD, SUMMARY } from './data/board.js';
+import { AWAY_TITLE, LOWER, LOWER_TITLE, NOTICE, RECORD, SUMMARY } from './data/board.js';
 
 export function post({ who, date, title, text, link, trace, fresh }) {
   return h('article', { class: 'post' },
@@ -34,7 +34,7 @@ export function drawLower() {
   const pane = h('aside', { class: 'pane' }, h('div', { class: 'bar' }, NOTICE.title), h('div', { class: 'text' }, NOTICE.text.map((t) => h('p', {}, t))));
   const area = h('div', { class: 'lower' }, under, late, pane);
 
-  main.append(area);
+  main.append(h('h2', { class: 'lower-title' }, LOWER_TITLE), area);
 
   const link = under.querySelector('a');
   link.addEventListener('click', linkOpened);

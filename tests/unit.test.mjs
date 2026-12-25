@@ -6,7 +6,7 @@ import { cleanMemory } from '../js/core/memory.js';
 import { englishNewsFor, newsFor, openNews, searchUnlisted, unopenedNews } from '../js/core/newsfeed.js';
 import { search } from '../js/core/search.js';
 import { garbled, misread, normalize, normalizeNumber } from '../js/core/text.js';
-import { LAST_POST, POSTS } from '../js/data/board.js';
+import { LAST_POST, LOWER, POSTS, SUMMARY } from '../js/data/board.js';
 import { HINTS } from '../js/data/hints.js';
 import { MEALS } from '../js/data/campus.js';
 import { CATEGORIES, NEWS } from '../js/data/news.js';
@@ -246,6 +246,12 @@ test('お知らせ：一覧とは別に扱うものの検索', () => {
   assert.equal(searchUnlisted(p, ' 受講者 変更　').length, 1);
   assert.equal(searchUnlisted(p, '受講者').length, 0);
   assert.equal(searchUnlisted(p, '').length, 0);
+});
+
+test('掲示板：上は新しい順で、下の欄は同じ日にそろっている', () => {
+  const dates = POSTS.map((x) => Number(x.date));
+  assert.deepEqual(dates, [...dates].sort((a, b) => b - a));
+  assert.deepEqual(new Set([...LOWER, SUMMARY].map((x) => x.date)), new Set(['12.24']));
 });
 
 test('一般ページ：リンク先がすべてある', () => {

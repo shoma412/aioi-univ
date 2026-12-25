@@ -22,10 +22,11 @@ export const POSTS = [
 // 最後に選んだ後の掲示板に加わるもの。fades の付いた投稿も表示が変わる
 export const LAST_POST = { who: '匿名', date: '12.24', text: '莠ｺ髢薙□縺｣縺溷ｾ九↑繧峨→縺｣縺上↓蜊呈･ｭ縺励∪縺励◆' };
 
-// 小窓のある欄の投稿
+// 小窓のある欄。上の投稿とは別の欄として見せる
+export const LOWER_TITLE = '連絡・落とし物';
 export const LOWER = [
-  { who: '匿名', date: '12.22', text: '灰色の手袋を落としたの、私です。窓口に行きます。' },
-  { who: '匿名', date: '12.23', text: '図書館の年末の開館日、ここに載ってます → ',
+  { who: '匿名', date: '12.24', text: '灰色の手袋を落としたの、私です。窓口に行きます。' },
+  { who: '匿名', date: '12.24', text: '図書館の年末の開館日、ここに載ってます → ',
     link: ['附属図書館のページ', 'page.html?p=library&ref=board'] },
 ];
 

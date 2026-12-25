@@ -30,6 +30,7 @@ browserTest('2章：画面の操作だけで最後まで進める', async (page,
 
   await page.click('.student a:has-text("学生掲示板")');
   await page.waitForSelector('.lower');
+  assert.equal(await page.locator('.post + .lower-title + .lower').count(), 1);
   assert.equal(await page.locator('.record').count(), 0);
   await dragPane(page, 500, 30);
   assert.ok((await flags(page)).includes('window'));
