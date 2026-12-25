@@ -1,11 +1,12 @@
 // 全ページ共通の枠（上の帯、ロゴと検索、メニュー、下の項目）
 import { FOOT, NAV, TOP } from '../data/site.js';
 import { watchEmblem } from './devtool.js';
-import { h, params, svg } from './dom.js';
+import { dot, h, params, svg } from './dom.js';
 import { sleep } from './end.js';
 import { noise } from './garble.js';
-import { unreadCount } from './hints.js';
+import { unreadHints } from './hints.js';
 import { titleOf, url } from './links.js';
+import { unopenedNews } from './newsfeed.js';
 import { has, progress, restart, startClock } from './state.js';
 import { garbled } from './text.js';
 
@@ -19,11 +20,13 @@ const EMBLEM = `<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="tru
 <path d="M26 27C16 28 12 21 12 15C21 14 26 19 26 27zM26 27C36 28 40 21 40 15C31 14 26 19 26 27z" fill="#fff"/>
 </svg>`;
 
-const unread = h('span', { class: 'unread' });
+const newsDot = dot();
+const boardDot = dot();
 
-function showUnread() {
-  const n = unreadCount(progress());
-  unread.textContent = n ? `（${n}）` : '';
+function showNew() {
+  const p = progress();
+  newsDot.hidden = !unopenedNews(p).length;
+  boardDot.hidden = !unreadHints(p).length;
 }
 
 function band() {
@@ -51,7 +54,7 @@ function brand() {
 
 function nav() {
   return h('nav', { class: 'nav' }, h('div', { class: 'wrap' },
-    NAV.map(([key, ja, english]) => h('a', { href: url(key, lang) }, t(ja, english)))));
+    NAV.map(([key, ja, english]) => h('a', { href: url(key, lang) }, t(ja, english), !en && key === 'news' && newsDot))));
 }
 
 // 在学生向けのメニュー。英語版には出さない
@@ -62,7 +65,7 @@ function studentMenu() {
   return [
     login && h('div', { class: 'greet' }, h('div', { class: 'wrap' }, h('span', { id: 'greet' }, 'ようこそ'), '、日向 律 さん')),
     h('nav', { class: 'student' }, h('div', { class: 'wrap' },
-      keys.map((key) => h('a', { href: url(key) }, titleOf(key), key === 'board' && unread)))),
+      keys.map((key) => h('a', { href: url(key) }, titleOf(key), key === 'board' && boardDot)))),
   ];
 }
 
@@ -102,7 +105,7 @@ export function render({ title, crumbs = [], body }) {
         i > 0 && t(' ＞ ', ' > '), href ? h('a', { href }, name) : name])),
       body),
     footer());
-  showUnread();
+  showNew();
 }
 
 // あいさつを一瞬だけ変える
@@ -123,7 +126,7 @@ export function boot(pages) {
     return;
   }
   pages[page]();
-  startClock(showUnread);
+  startClock(showNew);
   // ほかのタブで変わったときに表示を合わせる
-  window.addEventListener('storage', showUnread);
+  window.addEventListener('storage', showNew);
 }

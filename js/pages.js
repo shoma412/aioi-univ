@@ -1,12 +1,12 @@
 // トップ、一般ページ、お知らせ、掲示板、検索
 import { drawLower, linkOpened, post } from './board.js';
-import { h, params, svg } from './core/dom.js';
+import { dot, h, params, svg } from './core/dom.js';
 import { noisy, noisyNews } from './core/garble.js';
 import { genericPage, notFound } from './core/generic.js';
-import { postedHints, readHints } from './core/hints.js';
+import { postedHints, readHints, unreadHints } from './core/hints.js';
 import { term, viewers } from './core/lap.js';
 import { newsUrl, titleOf, url } from './core/links.js';
-import { englishNewsFor, newsFor, searchUnlisted, unlistedFor } from './core/newsfeed.js';
+import { englishNewsFor, newsFor, openNews, searchUnlisted, unlistedFor, unopenedNews } from './core/newsfeed.js';
 import { search } from './core/search.js';
 import { boot, lang, render } from './core/shell.js';
 import { has, isOpen, isReload, mark, progress, shows, update } from './core/state.js';
@@ -29,7 +29,7 @@ function newsRow(item) {
   return h('a', { class: 'news-row', href: newsUrl(item, lang) },
     h('span', { class: 'date' }, item.date),
     h('span', { class: 'cat' }, catName(item.cat)),
-    h('span', { class: 'title' }, noisyNews(item, newsTitle(item))));
+    h('span', { class: 'title' }, noisyNews(item, newsTitle(item)), unopenedNews(progress()).includes(item) && dot()));
 }
 
 function chips(current, pick) {
@@ -173,6 +173,7 @@ function news() {
 function newsDetail(id) {
   const item = [...allNews(), ...(en ? [] : unlistedFor(progress()))].find((n) => String(n.id) === id);
   if (!item) return notFound();
+  if (!en) update((p) => openNews(p, id));
   if (item.step) mark(item.step);
   if (item.to && !en) return location.replace(newsUrl(item));
   const title = newsTitle(item);
@@ -190,6 +191,7 @@ function newsDetail(id) {
 
 function board() {
   if (en) return genericPage('board');
+  const fresh = unreadHints(progress());
   update((p) => {
     readHints(p);
     if (!isReload()) p.count.board += 1;
@@ -200,7 +202,7 @@ function board() {
     h('h1', {}, '学生掲示板'),
     progress().ending ? wordBox() : leftWord(),
     last && post(LAST_POST),
-    postedHints(progress()).reverse().map((x) => post({ ...x, date: '12.24' })),
+    postedHints(progress()).reverse().map((x) => post({ ...x, date: '12.24', fresh: fresh.includes(x.id) })),
     POSTS.filter((x) => !x.after || shows(x.after)).map(shown),
   ] });
   if (shows('login')) drawLower();

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { cleanProgress, has, isOpen, mark, newProgress, nextStep, passTo, STEP_IDS } from '../js/core/flow.js';
-import { HINT_AFTER, readHints, tick, unreadCount } from '../js/core/hints.js';
+import { HINT_AFTER, readHints, tick, unreadHints } from '../js/core/hints.js';
 import { cleanMemory } from '../js/core/memory.js';
-import { englishNewsFor, newsFor, searchUnlisted } from '../js/core/newsfeed.js';
+import { englishNewsFor, newsFor, openNews, searchUnlisted, unopenedNews } from '../js/core/newsfeed.js';
 import { search } from '../js/core/search.js';
 import { garbled, misread, normalize, normalizeNumber } from '../js/core/text.js';
 import { LAST_POST, POSTS } from '../js/data/board.js';
@@ -66,9 +66,9 @@ test('増える投稿：約4～5分で1件だけ増え、読むと未読が消�
   tick(p, 1);
   tick(p, HINT_AFTER * 3);
   assert.equal(p.hints.length, 1);
-  assert.equal(unreadCount(p), 1);
+  assert.deepEqual(unreadHints(p), p.hints);
   readHints(p);
-  assert.equal(unreadCount(p), 0);
+  assert.deepEqual(unreadHints(p), []);
   assert.equal(p.read.length, 1);
 });
 
@@ -76,6 +76,34 @@ test('増える投稿：名簿の操作で止まったときにも1件増える'
   const p = { ...newProgress(), flags: STEP_IDS.slice(0, STEP_IDS.indexOf('observe')) };
   tick(p, HINT_AFTER);
   assert.deepEqual(p.hints, ['c4a']);
+});
+
+test('増える投稿：名簿が開けるまでに止まったときにも1件増える', () => {
+  for (const id of ['timetable', 'office', 'roster']) {
+    const p = { ...newProgress(), flags: STEP_IDS.slice(0, STEP_IDS.indexOf(id)) };
+    tick(p, HINT_AFTER);
+    assert.deepEqual(p.hints, ['c2'], id);
+  }
+});
+
+test('新着のお知らせ：増えたものだけを数え、開くと消える', () => {
+  const ids = (p) => unopenedNews(p).map((n) => n.id);
+  const at = (id, more) => ({ ...newProgress(), flags: STEP_IDS.slice(0, STEP_IDS.indexOf(id)), ...more });
+  assert.deepEqual(ids(newProgress()), []);
+  assert.deepEqual(ids(at('timetable')), [101]);
+  // 点が付く前から遊んでいて、もう読んだもの
+  assert.deepEqual(ids(at('roster')), []);
+  const p = at('devtool');
+  assert.deepEqual(ids(p), [104, 103, 102]);
+  for (const id of ['103', '103', '95', '1130', 'x']) openNews(p, id);
+  assert.deepEqual(p.opened, ['103']);
+  assert.deepEqual(ids(p), [104, 102]);
+  // 後の学期
+  assert.deepEqual(ids({ ...newProgress(), term: 8 }), []);
+  const later = { ...newProgress(), term: 8, flags: ['login'] };
+  assert.deepEqual(ids(later), [105]);
+  assert.equal(newsFor(later)[0].id, 105);
+  assert.equal(newsFor(later).length, 100);
 });
 
 test('進行：前の段階をまとめて終わらせる', () => {

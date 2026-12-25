@@ -51,6 +51,15 @@ browserTest('2周目：確定した後は、新しい学籍番号で時間割ま
     await page.goto(path);
     assert.match(await main(page), /ページが表示できません/, path);
   }
+  // 増えたお知らせに点が付き、開くと消える
+  await page.goto('login.html');
+  assert.doesNotMatch(await main(page), /準備中/);
+  assert.equal(await page.locator('.nav .dot').isVisible(), true);
+  await page.goto('news.html');
+  await page.click('.news-row:has(.dot)');
+  await page.waitForSelector('h1:text-is("観察実習の受講者名簿を更新しました")');
+  assert.equal(await page.locator('.nav .dot').isVisible(), false);
+
   await page.goto('timetable.html?term=kouki');
   assert.equal(await observes(page), 2);
 

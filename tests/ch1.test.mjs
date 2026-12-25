@@ -91,15 +91,22 @@ browserTest('1章：進まない時間が続くと投稿が1件増え、開く�
   await page.clock.install({ time: new Date('2026-12-24T10:00:00') });
   await page.goto('board.html');
   const before = await page.locator('.post').count();
-  assert.equal(await page.textContent('.unread'), '');
+  const dot = page.locator('.student .dot');
+  assert.equal(await dot.isVisible(), false);
   await page.clock.runFor(4 * 60 * 1000);
-  assert.equal(await page.textContent('.unread'), '');
+  assert.equal(await dot.isVisible(), false);
   await page.clock.runFor(60 * 1000);
-  assert.equal(await page.textContent('.unread'), '（1）');
+  assert.equal(await dot.isVisible(), true);
   await page.click('.student a:has-text("学生掲示板")');
   await page.waitForSelector('.post');
   assert.equal(await page.locator('.post').count(), before + 1);
-  assert.equal(await page.textContent('.unread'), '');
+  assert.equal(await dot.isVisible(), false);
+  // 増えた投稿だけに点が付き、開き直すと消える
+  assert.equal(await page.locator('.post .dot').count(), 1);
+  assert.equal(await page.locator('.post').first().locator('.dot').count(), 1);
+  await page.reload();
+  await page.waitForSelector('.post');
+  assert.equal(await page.locator('.post .dot').count(), 0);
   assert.equal((await saved(page)).read.length, 1);
   await page.clock.runFor(10 * 60 * 1000);
   assert.equal((await saved(page)).hints.length, 1);

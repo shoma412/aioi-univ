@@ -23,8 +23,8 @@ export function postedHints(progress) {
   return HINTS.filter((h) => progress.hints.includes(h.id));
 }
 
-export function unreadCount(progress) {
-  return progress.hints.filter((id) => !progress.read.includes(id)).length;
+export function unreadHints(progress) {
+  return progress.hints.filter((id) => !progress.read.includes(id));
 }
 
 // 掲示板を開いたときに呼ぶ。read の件数が助言を参照した回数になる

@@ -3,6 +3,8 @@
 export const HINTS = [
   { id: 'c1', before: ['history', 'faculty', 'notice', 'login'], who: '匿名',
     text: '学籍番号忘れた。合格のときの紙、サイトでもう一回見られるらしい' },
+  { id: 'c2', before: ['timetable', 'office', 'roster'], who: '匿名',
+    text: '観察実習、準備中のまま開けない。お知らせに何か出てた' },
   { id: 'c2a', before: ['window'], who: '匿名',
     text: '最近、下のほうの投稿が少ない気がする' },
   { id: 'c2b', before: ['log'], who: '匿名',

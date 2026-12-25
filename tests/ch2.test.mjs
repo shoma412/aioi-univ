@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { browserTest, drag, saved, setHidden, startBefore } from './helper.mjs';
+import { browserTest, drag, saved, setHidden, startBefore, startFrom } from './helper.mjs';
 
 const NOT_FOUND = /該当する記録は見つかりません/;
 const flags = async (page) => (await saved(page)).flags;
@@ -159,4 +159,39 @@ browserTest('2章：一覧にないお知らせと、自分の投稿', async (pa
   const trace = page.locator('.trace');
   assert.equal(await trace.evaluate((e) => getComputedStyle(e).color), 'rgba(0, 0, 0, 0)');
   assert.notEqual(await trace.evaluate((e) => getComputedStyle(e, '::selection').color), 'rgba(0, 0, 0, 0)');
+});
+
+browserTest('2章：増えたお知らせに点が付き、開くと消える', async (page) => {
+  const menu = page.locator('.nav .dot');
+  const rows = page.locator('.news-row:has(.dot)');
+  await startFrom(page, ['history', 'faculty', 'notice']);
+  await page.goto('login.html');
+  assert.equal(await menu.isVisible(), false);
+  await page.fill('#student-id', '26-07-118');
+  await page.click('main .entry button');
+  await page.waitForSelector('h1:text("履修登録内容")');
+  assert.equal(await menu.isVisible(), true);
+
+  // 詳細のない科目は、スクロールしなくても見える所に出る
+  const link = page.locator('main p a');
+  assert.equal(await link.textContent(), '観察実習（木4）');
+  const box = await link.boundingBox();
+  assert.ok(box.y + box.height < 600, String(box.y));
+  await link.click();
+  await page.waitForSelector('text=この科目の詳細は準備中です。');
+
+  // トップと一覧の両方で、増えたものだけに付く
+  for (const path of ['index.html', 'news.html']) {
+    await page.goto(path);
+    assert.deepEqual(await rows.locator('.title').allTextContents(), ['システム不具合に伴う科目詳細の閲覧について'], path);
+  }
+  await page.goto('news.html?lang=en');
+  assert.equal(await page.locator('.dot').count(), 0);
+  await page.goto('news.html');
+  await rows.click();
+  await page.waitForSelector('h1:text("システム不具合")');
+  assert.equal(await menu.isVisible(), false);
+  await page.goto('news.html');
+  assert.equal(await rows.count(), 0);
+  assert.equal(await menu.isVisible(), false);
 });

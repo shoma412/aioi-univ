@@ -8,6 +8,9 @@ export const term = () => TERMS[progress().term];
 
 export const mySubjects = () => (memory().laps > 0 ? [...SUBJECTS, EXTRA] : SUBJECTS);
 
+// 詳細が用意されていない科目
+export const pending = () => mySubjects().filter((s) => !s.code);
+
 // 学期で変わる番号
 export const students = () => STUDENTS.map(([no, name]) => [no.replace(/-(\d\d)-/, (_, n) => `-0${Number(n) + progress().term - 7}-`), name]);
 

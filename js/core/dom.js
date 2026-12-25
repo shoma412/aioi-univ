@@ -11,6 +11,9 @@ export function h(tag, props = {}, ...children) {
   return el;
 }
 
+// 新しく増えたものに付ける赤い点
+export const dot = () => h('span', { class: 'dot', role: 'img', 'aria-label': '新着' });
+
 export function svg(markup) {
   const box = document.createElement('template');
   box.innerHTML = markup.trim();

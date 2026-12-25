@@ -2,7 +2,7 @@
 import { h, params } from './core/dom.js';
 import { firstTime, seenBefore, shake } from './core/effects.js';
 import { genericPage, notFound, rows } from './core/generic.js';
-import { mySubjects, students } from './core/lap.js';
+import { mySubjects, pending, students } from './core/lap.js';
 import { url } from './core/links.js';
 import { boot, greetOnce, lang, render } from './core/shell.js';
 import { countAddress, has, isOpen, isReload, mark, progress, skipTo } from './core/state.js';
@@ -52,7 +52,7 @@ function subject() {
   }
   if (term() === 'kouki') skipTo('roster');
   if (term() === 'kouki' && isOpen('roster')) {
-    const slots = mySubjects().filter((x) => x.name === '観察実習').map((x) => `${x.slot}限`).join('・');
+    const slots = pending().map((x) => `${x.slot}限`).join('・');
     render({ title: '観察実習', crumbs, body: [
       h('h1', {}, '観察実習（後期）'),
       rows([['担当', '藤崎 修一'], ['曜日・時限', `木曜${slots}`], ['教室', '記載なし']]),

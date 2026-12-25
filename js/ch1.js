@@ -1,10 +1,10 @@
 // 1章の画面
 import { h } from './core/dom.js';
 import { genericPage, rows } from './core/generic.js';
-import { mySubjects, term } from './core/lap.js';
+import { mySubjects, pending, term } from './core/lap.js';
 import { url } from './core/links.js';
 import { boot, lang, render } from './core/shell.js';
-import { has, isOpen, mark, skipTo } from './core/state.js';
+import { has, isOpen, mark, progress, skipTo } from './core/state.js';
 import { normalizeNumber } from './core/text.js';
 import { watch } from './core/trail.js';
 
@@ -45,9 +45,12 @@ function login() {
 function registered() {
   const order = '月火水木金';
   const list = [...mySubjects()].sort((a, b) => order.indexOf(a.day) - order.indexOf(b.day) || a.slot - b.slot);
+  const [first] = pending();
   return render({ title: '履修登録内容', crumbs: [['学生生活', url('life')]], body: [
     h('h1', {}, '履修登録内容'),
     h('p', {}, `日向 律　${term().id}　${COURSE}`),
+    progress().term === 7 && h('p', {}, '詳細を準備中の科目：',
+      h('a', { href: first.href }, `${first.name}（${pending().map((s) => `${s.day}${s.slot}`).join('・')}）`)),
     rows(list.map((s) => [`${s.day}${s.slot}`, h('a', { href: s.href ?? `subject.html?code=${s.code}` }, s.name)])),
     h('p', { class: 'notice' }, `確認期限：${term().limitDay}`),
   ] });
