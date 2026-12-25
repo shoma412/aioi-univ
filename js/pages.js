@@ -1,12 +1,13 @@
 // トップ、一般ページ、お知らせ、掲示板、検索
 import { drawLower, linkOpened, post } from './board.js';
-import { dot, h, params, svg } from './core/dom.js';
-import { noisy, noisyNews } from './core/garble.js';
+import { h, params, svg } from './core/dom.js';
+import { noisy } from './core/garble.js';
 import { genericPage, notFound } from './core/generic.js';
 import { postedHints, readHints, unreadHints } from './core/hints.js';
 import { term, viewers } from './core/lap.js';
 import { newsUrl, titleOf, url } from './core/links.js';
-import { englishNewsFor, newsFor, openNews, searchUnlisted, unlistedFor, unopenedNews } from './core/newsfeed.js';
+import { openNews, searchUnlisted, unlistedFor } from './core/newsfeed.js';
+import { allNews, listTitle, newsFoot, newsTitle } from './core/newslist.js';
 import { search } from './core/search.js';
 import { boot, lang, render } from './core/shell.js';
 import { has, isOpen, isReload, mark, progress, shows, update } from './core/state.js';
@@ -22,14 +23,12 @@ import { leftWord, wordBox } from './ending.js';
 const en = lang === 'en';
 const t = (ja, english) => (en ? english : ja);
 const catName = (cat) => (en ? CATEGORIES.find(([ja]) => ja === cat)[1] : cat);
-const newsTitle = (item) => (en ? item.en : item.title);
-const allNews = () => (en ? englishNewsFor : newsFor)(progress());
 
 function newsRow(item) {
   return h('a', { class: 'news-row', href: newsUrl(item, lang) },
     h('span', { class: 'date' }, item.date),
     h('span', { class: 'cat' }, catName(item.cat)),
-    h('span', { class: 'title' }, noisyNews(item, newsTitle(item)), unopenedNews(progress()).includes(item) && dot()));
+    listTitle(item));
 }
 
 function chips(current, pick) {
@@ -112,8 +111,6 @@ function general() {
 
 /* お知らせ */
 
-const PER_PAGE = 20;
-
 function news() {
   const id = params.get('id');
   if (id !== null) return newsDetail(id);
@@ -122,23 +119,16 @@ function news() {
   const view = {
     cat: CATEGORIES.some(([ja]) => ja === params.get('cat')) ? params.get('cat') : null,
     q: params.get('q') ?? '',
-    page: Number(params.get('page')) || 1,
   };
   const chipBox = h('div');
   const listBox = h('div', { class: 'news-list' });
-  const pageBox = h('div', { class: 'pager' });
 
   const draw = () => {
     const inCat = allNews().filter((n) => !view.cat || n.cat === view.cat);
     const hit = view.q.trim() ? search(inCat.map((n) => ({ title: newsTitle(n), n })), view.q).map((x) => x.n) : inCat;
-    const total = Math.max(1, Math.ceil(hit.length / PER_PAGE));
-    view.page = Math.min(Math.max(1, Math.trunc(view.page)), total);
-    chipBox.replaceChildren(chips(view.cat, (cat) => go({ cat, page: 1 })));
-    listBox.replaceChildren(...hit.slice((view.page - 1) * PER_PAGE, view.page * PER_PAGE).map(newsRow));
+    chipBox.replaceChildren(chips(view.cat, (cat) => go({ cat })));
+    listBox.replaceChildren(...hit.map(newsRow));
     if (!hit.length) listBox.append(h('p', {}, t('該当するお知らせはありません。', 'There is no matching news.')));
-    pageBox.replaceChildren(...Array.from({ length: total }, (_, i) =>
-      h('button', { type: 'button', 'aria-current': i + 1 === view.page && 'page',
-        onclick: () => { go({ page: i + 1 }); window.scrollTo(0, 0); } }, String(i + 1))));
   };
   // 本文を読んで戻ったときに、同じ場所へ戻れるようにする
   const go = (change) => {
@@ -148,7 +138,6 @@ function news() {
     if (en) next.set('lang', 'en');
     if (view.cat) next.set('cat', view.cat);
     if (view.q.trim()) next.set('q', view.q);
-    if (view.page > 1) next.set('page', view.page);
     const text = next.toString();
     history.replaceState(null, '', location.pathname + (text ? `?${text}` : ''));
   };
@@ -157,8 +146,8 @@ function news() {
   return render({ title, body: [
     h('h1', {}, t('お知らせ一覧', 'News')),
     h('input', { class: 'news-find', type: 'text', value: view.q, placeholder: label, 'aria-label': label,
-      autocomplete: 'off', oninput: (e) => go({ q: e.target.value, page: 1 }) }),
-    chipBox, listBox, pageBox] });
+      autocomplete: 'off', oninput: (e) => go({ q: e.target.value }) }),
+    chipBox, listBox] });
 }
 
 function newsDetail(id) {
@@ -174,7 +163,7 @@ function newsDetail(id) {
     h('p', { class: 'meta' }, `${item.date}${t('　', ' / ')}${catName(item.cat)}`),
     item.img && h('img', { class: 'photo', src: `img/${item.img}.jpg`, alt: '' }),
     body.map((p) => h('p', {}, p)),
-    h('p', { class: 'back' }, h('a', { href: url('news', lang) }, t('← お知らせ一覧へ戻る', '← Back to News'))),
+    newsFoot(id),
   ] });
 }
 

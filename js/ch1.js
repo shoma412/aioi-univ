@@ -1,8 +1,9 @@
 // 1章の画面
-import { h } from './core/dom.js';
+import { h, params } from './core/dom.js';
 import { genericPage, rows } from './core/generic.js';
 import { mySubjects, pending, term } from './core/lap.js';
 import { url } from './core/links.js';
+import { newsFoot } from './core/newslist.js';
 import { boot, lang, render } from './core/shell.js';
 import { has, isOpen, mark, progress, skipTo } from './core/state.js';
 import { normalizeNumber } from './core/text.js';
@@ -64,6 +65,7 @@ function history() {
       h('img', { src: 'img/history.jpg', alt: '創立当時の校舎' }),
       h('img', { src: 'img/anniversary.jpg', alt: '創立50周年記念誌' })),
     rows([['1976年', '藍生大学 創立'], ['1998年', '大学院 総合研究科を設置'], ['2012年', '共生科学部を設置']]),
+    newsFoot(params.get('news')),
   ] });
 }
 
@@ -79,6 +81,7 @@ function faculty() {
     ]),
     h('div', { class: 'links' }, [['kyosei', '共生科学部'], ['joho', '情報科学部'], ['graduate', '大学院 総合研究科']]
       .map(([key, name]) => h('a', { href: url(key) }, `${name} →`))),
+    newsFoot(params.get('news')),
   ] });
 }
 
@@ -92,6 +95,7 @@ function notice() {
       h('p', {}, COURSE),
       h('p', {}, '本学創立50周年の節目に、あなたをお迎えできることを嬉しく思います。'),
       h('p', {}, '今年こそ、良い一年になりますように。')),
+    newsFoot(params.get('news')),
   ] });
 }
 

@@ -7,9 +7,8 @@ const ready = (progress) => (item) => (item.term
   ? item.term === progress.term && (!item.after || has(progress, item.after))
   : shows(progress, item.after));
 
-// 件数は増やさず、増えた分だけ一番古いものを外す
 export function newsFor(progress) {
-  return [...ADDED.filter(ready(progress)), ...change(CHANGED.filter(ready(progress)))].slice(0, NEWS.length);
+  return [...ADDED.filter(ready(progress)), ...change(CHANGED.filter(ready(progress)))];
 }
 
 // 増えたお知らせのうち、まだ開いていないもの。題名が変わるだけのものは数えない

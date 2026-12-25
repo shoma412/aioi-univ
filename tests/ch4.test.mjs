@@ -125,6 +125,5 @@ browserTest('4章：お知らせが変わる', async (page) => {
   await page.goto('news.html');
   const text = await page.textContent('.news-list');
   assert.match(text, /^1976\.12\.24お知らせ創立50周年記念誌を、まだ読んでいない方へ12\.24学生生活学生相談窓口は、今日も開いています/);
-  await page.goto('news.html?page=2');
-  assert.match(await page.textContent('.news-list'), /眠れない日が続いている方へ/);
+  assert.match(text, /眠れない日が続いている方へ/);
 });

@@ -85,15 +85,20 @@ main p { margin: 0 0 12px; }
 .button { display: inline-block; border: 1px solid var(--main); padding: 5px 20px; font-size: 14px; }
 
 /* お知らせ */
-.chips, .pager { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
-.chips button, .pager button { border: 1px solid var(--main); background: #fff; color: var(--main); padding: 3px 16px; font-size: 13px; }
-.chips [aria-pressed='true'], .pager [aria-current] { background: var(--main); color: #fff; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.chips button { border: 1px solid var(--main); background: #fff; color: var(--main); padding: 3px 16px; font-size: 13px; }
+.chips [aria-pressed='true'] { background: var(--main); color: #fff; }
 .news-find { width: 320px; max-width: 100%; border: 1px solid #9aa4b5; padding: 6px 12px; font-size: 14px; }
 .news-row { display: flex; gap: 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); color: var(--text); font-size: 14px; }
 .news-row .date { flex: none; min-width: 56px; color: var(--faint); }
 .news-row .cat { flex: none; min-width: 86px; padding: 0 6px; background: var(--pale); text-align: center; font-size: 12px; }
 :lang(en) .news-row .cat { min-width: 124px; }
 .news-row .title { flex: 1; min-width: 0; }
+.news-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; margin-top: 40px; }
+.news-nav a { flex: 0 1 calc(50% - 7px); border: 1px solid var(--line); padding: 10px 18px; color: var(--text); font-size: 14px; }
+.news-nav a:hover { border-color: var(--main); }
+.news-nav small { display: block; color: var(--main); font-size: 13px; font-weight: 700; }
+.news-nav .next { margin-left: auto; text-align: right; }
 
 /* 入力と書類 */
 .notice { font-weight: 700; color: var(--alert); }
@@ -280,6 +285,7 @@ main [role='status'] { margin-top: 18px; }
   .rows dt { width: 110px; }
   .news-row { flex-wrap: wrap; gap: 2px 12px; }
   .news-row .title { flex-basis: 100%; }
+  .news-nav a { flex-basis: 100%; }
   .letter { padding: 24px 18px; }
   .timetable { font-size: 12px; }
   .timetable th, .timetable td { padding: 8px 2px; }

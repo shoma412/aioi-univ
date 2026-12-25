@@ -11,9 +11,10 @@ export function url(key, lang = 'ja') {
   return FILES[key] ?? `page.html?p=${key}`;
 }
 
+// 専用のページへ進むものにも番号を付け、前後のお知らせへ飛べるようにする
 export function newsUrl(item, lang = 'ja') {
   if (lang === 'en') return `news.html?id=${item.id}&lang=en`;
-  return item.to ? url(item.to) : `news.html?id=${item.id}`;
+  return item.to ? `${url(item.to)}?news=${item.id}` : `news.html?id=${item.id}`;
 }
 
 export function titleOf(key, lang = 'ja') {

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { browserTest } from './helper.mjs';
+import { browserTest, startBefore } from './helper.mjs';
 
 browserTest('共通：英語版の検索とお知らせも英語で動く', async (page) => {
   await page.goto('index.html?lang=en');
@@ -28,18 +28,16 @@ browserTest('共通：サイト内検索', async (page) => {
   assert.equal(await page.locator('main img').count(), 0);
 });
 
-browserTest('共通：お知らせの分類、検索、ページ送りと戻る', async (page) => {
+browserTest('共通：お知らせの分類、検索、戻る', async (page) => {
   await page.goto('news.html');
   assert.equal(await page.locator('.news-row').count(), 20);
-  assert.equal(await page.locator('.pager button').count(), 5);
-  await page.click('.pager button:text("3")');
-  const first = await page.textContent('.news-row');
+  await page.click('.chips button:text("就職")');
+  const first = await page.textContent('.news-list');
   await page.click('.news-row');
   await page.waitForSelector('.back');
   await page.goBack();
   await page.waitForSelector('.news-row');
-  assert.equal(await page.textContent('.news-row'), first);
-  await page.click('.chips button:text("就職")');
+  assert.equal(await page.textContent('.news-list'), first);
   assert.deepEqual([...new Set(await page.$$eval('.news-row .cat', (l) => l.map((x) => x.textContent)))], ['就職']);
   await page.click('.chips button:text("すべて")');
   await page.fill('.news-find', 'エレベーター');
@@ -97,4 +95,46 @@ browserTest('共通：トップを開いてすぐ、最初の用件が見えて�
     await page.click(`main .links a:has-text("${title}")`);
     await page.waitForSelector(`h1:text-is("${title}")`);
   }
+});
+
+// 一覧の上から下まで「次」だけで進み、「前」で同じ道を戻れるか
+browserTest('共通：お知らせから前後のお知らせへ飛べる', async (page) => {
+  for (const lang of ['', '?lang=en']) {
+    await page.goto(`news.html${lang}`);
+    const list = await page.$$eval('.news-row', (l) => l.map((a) => [a.href, a.querySelector('.title').textContent]));
+    await page.click('.news-row');
+    for (let i = 0; i < list.length; i += 1) {
+      await page.waitForURL(list[i][0]);
+      await page.waitForSelector('.news-nav');
+      const near = await page.$$eval('.news-nav a', (l) => l.map((a) => [a.className, a.href, a.querySelector('.title').textContent]));
+      assert.deepEqual(near, [i > 0 && ['prev', ...list[i - 1]], i + 1 < list.length && ['next', ...list[i + 1]]].filter(Boolean));
+      if (i + 1 < list.length) await page.click('.news-nav .next');
+    }
+    await page.click('.news-nav .prev');
+    await page.waitForURL(list.at(-2)[0]);
+    await page.click('.back a');
+    await page.waitForSelector('.news-find');
+  }
+  // お知らせから来ていないとき、知らない番号のとき
+  await page.goto('history.html');
+  await page.waitForSelector('main h1');
+  assert.equal(await page.locator('.news-nav, .back').count(), 0);
+  await page.goto('history.html?news=9999');
+  await page.waitForSelector('.back');
+  assert.equal(await page.locator('.news-nav').count(), 0);
+});
+
+browserTest('共通：新しく増えたお知らせは、前後の欄でも点が付く', async (page) => {
+  await startBefore(page, 'message');
+  await page.goto('news.html');
+  const rows = page.locator('.news-row');
+  const fresh = await page.$$eval('.news-row', (l) => l.findIndex((a) => a.querySelector('.dot')));
+  assert.ok(fresh >= 0);
+  await rows.nth(fresh + 1).click();
+  await page.waitForSelector('.news-nav .prev .dot');
+  await page.click('.news-nav .prev');
+  await page.waitForSelector('.news-nav .next');
+  await page.click('.news-nav .next');
+  await page.waitForSelector('.news-nav .prev');
+  assert.equal(await page.locator('.news-nav .prev .dot').count(), 0);
 });

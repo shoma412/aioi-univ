@@ -9,7 +9,7 @@ import { garbled, misread, normalize, normalizeNumber } from '../js/core/text.js
 import { LAST_POST, LOWER, POSTS, SUMMARY } from '../js/data/board.js';
 import { HINTS } from '../js/data/hints.js';
 import { MEALS } from '../js/data/campus.js';
-import { CATEGORIES, NEWS } from '../js/data/news.js';
+import { ADDED, CATEGORIES, NEWS } from '../js/data/news.js';
 import { EN, JA } from '../js/data/pages.js';
 import { STUDENTS } from '../js/data/roster.js';
 import { FILES } from '../js/data/site.js';
@@ -103,7 +103,7 @@ test('新着のお知らせ：増えたものだけを数え、開くと消え�
   const later = { ...newProgress(), term: 8, flags: ['login'] };
   assert.deepEqual(ids(later), [105]);
   assert.equal(newsFor(later)[0].id, 105);
-  assert.equal(newsFor(later).length, 100);
+  assert.equal(newsFor(later).length, NEWS.length + 1);
 });
 
 test('進行：前の段階をまとめて終わらせる', () => {
@@ -143,7 +143,7 @@ test('進行：後の学期は時間割までで止まる', () => {
   assert.deepEqual(p.flags, ['history', 'faculty', 'notice', 'login', 'timetable']);
   tick(p, HINT_AFTER * 2);
   assert.deepEqual([p.hints.length, p.idle, p.active], [0, 0, HINT_AFTER * 2]);
-  assert.equal(newsFor(p).length, 100);
+  assert.equal(newsFor(p).length, NEWS.length + 1);
   assert.equal(englishNewsFor(p).filter((n, i) => n.en !== NEWS[i].en).length, 1);
   assert.deepEqual(englishNewsFor({ ...newProgress(), flags: [...STEP_IDS] }), NEWS);
 });
@@ -193,9 +193,9 @@ test('検索：題名の一部で見つかり、全角と半角を区別しな�
   assert.equal(search(items, '  ').length, 0);
 });
 
-test('お知らせ：100件、新しい順、題名は40文字以内', () => {
-  assert.equal(NEWS.length, 100);
-  assert.equal(new Set(NEWS.map((n) => n.id)).size, 100);
+test('お知らせ：20件、新しい順、題名は40文字以内', () => {
+  assert.equal(NEWS.length, 20);
+  assert.equal(new Set(NEWS.map((n) => n.id)).size, 20);
   const key = (d) => d.split('.').reduce((m, x) => m * 100 + Number(x), 0);
   NEWS.forEach((n, i) => {
     assert.ok([...n.title].length <= 40, n.title);
@@ -206,19 +206,17 @@ test('お知らせ：100件、新しい順、題名は40文字以内', () => {
   assert.ok(key(NEWS[0].date) <= 1224);
 });
 
-test('お知らせ：分類の比率', () => {
-  const want = { 教務: 25, 学生生活: 20, お知らせ: 20, 施設: 10, 就職: 10, 研究: 5, 入試: 5, 国際: 5 };
-  const count = {};
-  for (const n of NEWS) count[n.cat] = (count[n.cat] ?? 0) + 1;
-  assert.deepEqual(count, want);
+test('お知らせ：どの分類にも1件はある', () => {
+  for (const [ja] of CATEGORIES) assert.ok(NEWS.some((n) => n.cat === ja), ja);
 });
 
-test('お知らせ：どの段階でも100件で、題名は40文字以内', () => {
+test('お知らせ：増えても元の20件は残り、題名は40文字以内', () => {
   for (let n = 0; n <= STEP_IDS.length; n += 1) {
     const p = { ...newProgress(), flags: STEP_IDS.slice(0, n) };
     const list = newsFor(p);
-    assert.equal(list.length, 100);
-    assert.equal(new Set(list.map((x) => x.id)).size, 100);
+    assert.deepEqual(list.slice(-NEWS.length).map((x) => x.id), NEWS.map((x) => x.id));
+    assert.ok(list.length <= NEWS.length + ADDED.length);
+    assert.equal(new Set(list.map((x) => x.id)).size, list.length);
     assert.ok(list.every((x) => [...x.title].length <= 40));
   }
 });

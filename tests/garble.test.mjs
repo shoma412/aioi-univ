@@ -55,9 +55,13 @@ browserTest('文字の乱れ：お知らせは、普通の題名だけが乱れ�
     for (const title of keep) assert.ok(list.includes(title), `${step} ${title}`);
     const usual = newsFor({ ...newProgress(), flags: STEP_IDS.slice(0, STEP_IDS.indexOf(step)) });
     counts.push(list.filter((x, i) => x !== usual[i].title).length);
+    // 普通の題名は、最後の段階ではすべて乱れる
+    if (step === 'record6') {
+      assert.ok(list.includes('眠れない日が続いている方へ'));
+      assert.equal(counts[1], list.length - keep.length - 1);
+    }
   }
   assert.ok(counts[0] >= 4, String(counts));
-  assert.equal(counts[1], 20 - keep.length);
 
   // 開くと元の文章で読める。検索も元の題名で動く
   await page.locator('.news-row').filter({ hasText: '12.23' }).click();
