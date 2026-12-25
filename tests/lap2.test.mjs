@@ -130,6 +130,8 @@ browserTest('2周目：確定しなかった後は、一言が残っている', 
   await page.waitForSelector('h1:text("履修登録内容")');
   await page.goto('timetable.html');
   assert.equal(await observes(page), 2);
+  await page.goto('subject.html?term=kouki');
+  assert.match(await page.textContent('.rows'), /曜日・時限木曜4限・5限教室/);
   // 途中でやり直しても、周は増えない
   await restart(page);
   assert.equal(await page.textContent('.visits'), '閲覧者数：1,977');

@@ -52,9 +52,10 @@ function subject() {
   }
   if (term() === 'kouki') skipTo('roster');
   if (term() === 'kouki' && isOpen('roster')) {
+    const slots = mySubjects().filter((x) => x.name === '観察実習').map((x) => `${x.slot}限`).join('・');
     render({ title: '観察実習', crumbs, body: [
       h('h1', {}, '観察実習（後期）'),
-      rows([['担当', '藤崎 修一'], ['曜日・時限', '木曜4限'], ['教室', '記載なし']]),
+      rows([['担当', '藤崎 修一'], ['曜日・時限', `木曜${slots}`], ['教室', '記載なし']]),
       h('div', { class: 'links' }, h('a', { href: 'roster.html?subject=kansatsu' }, '受講者名簿を見る →')),
     ] });
     if (firstTime('greet')) greetOnce();

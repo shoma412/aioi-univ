@@ -195,6 +195,22 @@ test('お知らせ：どの段階でも100件で、題名は40文字以内', () 
   }
 });
 
+test('お知らせ：題名と一緒に本文も変わるものと、題名だけ変わるもの', () => {
+  const at = (n, id) => newsFor({ ...newProgress(), flags: STEP_IDS.slice(0, n) }).find((x) => x.id === id);
+  const end = STEP_IDS.length;
+  assert.notDeepEqual(at(end, 98).body, at(0, 98).body);
+  for (const id of [81, 95]) {
+    assert.notEqual(at(end, id).title, at(0, id).title);
+    assert.deepEqual(at(end, id).body, at(0, id).body);
+  }
+  for (const n of englishNewsFor({ ...newProgress(), term: 8 })) assert.ok(n.en && n.body.length, String(n.id));
+});
+
+test('お知らせ：同じ名前が、2つのお知らせに出る', () => {
+  const signed = newsFor({ ...newProgress(), flags: STEP_IDS }).filter((n) => n.body.join('').includes('森下'));
+  assert.deepEqual(signed.map((n) => n.id), [101, 91]);
+});
+
 test('お知らせ：一覧とは別に扱うものの検索', () => {
   const p = newProgress();
   assert.equal(searchUnlisted(p, '受講者変更').length, 0);

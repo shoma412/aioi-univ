@@ -106,7 +106,11 @@ browserTest('2章：名簿の一度きりの表示', async (page) => {
   await startBefore(page, 'acro', { linkAt: '10:20' });
   await page.goto('news.html');
   assert.match(await page.textContent('.news-list'), /後期の時間割を、もう一度公開しました/);
+  await page.click('.news-row:has-text("もう一度公開しました")');
+  await page.waitForSelector('.back');
+  assert.match(await page.textContent('main'), /12.22　教務掲載していた時間割に表示の乱れがあったため、もう一度公開しました。科目や教室に変更はありません。←/);
   await page.goto('subject.html?term=kouki');
+  assert.match(await page.textContent('.rows'), /曜日・時限木曜4限教室/);
   await page.click('main .links a');
   await page.waitForSelector('.roster');
   assert.equal(await names(page), 3);
