@@ -78,3 +78,23 @@ browserTest('共通：トップのURLを貼ったときの題名と写真', asyn
   assert.equal(got.card, 'summary_large_image');
   assert.deepEqual(got.size, got.real);
 });
+
+browserTest('共通：トップを開いてすぐ、最初の用件が見えて押せる', async (page) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('');
+  const alert = page.locator('.alert');
+  const box = await alert.boundingBox();
+  assert.ok(box.y + box.height < 400, String(box.y));
+  assert.ok((await page.locator('.quick').boundingBox()).y < 720);
+  assert.deepEqual(await page.$$eval('.band a', (l) => l.map((x) => x.textContent)), ['アクセス', 'English']);
+  assert.equal(await page.locator('main .chips').count(), 0);
+  assert.equal(await page.locator('.news-row').count(), 8);
+  await alert.click();
+  await page.waitForSelector('#student-id');
+  // 帯から外したページも、検索からは開ける
+  for (const title of ['受験生の方', '在学生の方', '卒業生の方', '企業・研究者の方']) {
+    await page.goto(`search.html?q=${encodeURIComponent(title)}`);
+    await page.click(`main .links a:has-text("${title}")`);
+    await page.waitForSelector(`h1:text-is("${title}")`);
+  }
+});

@@ -1,10 +1,6 @@
 // メニューの並びと、ページごとの行き先
 
 export const TOP = [
-  ['juken', '受験生の方', 'Prospective Students'],
-  ['zaigaku', '在学生の方', 'Current Students'],
-  ['sotsugyo', '卒業生の方', 'Alumni'],
-  ['kigyo', '企業・研究者の方', 'Companies & Researchers'],
   ['access', 'アクセス', 'Access'],
 ];
 
