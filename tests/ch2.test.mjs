@@ -47,13 +47,15 @@ browserTest('2章：画面の操作だけで最後まで進める', async (page,
   const time = (await saved(page)).linkAt;
   assert.match(time, /^\d\d:\d\d$/);
   assert.ok(record.includes(`対象07-118 掲示板のリンクを新しいタブで開きました。（12.24 ${time}）`) && record.includes('前回より早い。'));
-  assert.ok(!(await flags(page)).includes('acro'));
-  await page.setViewportSize({ width: 520, height: 900 });
+  // 窓の幅を変えなくても、1行ずつ並んで読める
   await page.locator('.summary').scrollIntoViewIfNeeded();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('aioi-univ.progress')).flags.includes('acro'));
-  const heads = await page.$$eval('.summary p > span', (l) => l.map((x) => [Math.round(x.getBoundingClientRect().left), x.textContent[0]]));
-  assert.equal(new Set(heads.map(([x]) => x)).size, 1);
-  assert.equal(heads.length, 5);
+  for (const width of [1280, 520]) {
+    await page.setViewportSize({ width, height: 900 });
+    const heads = await page.$$eval('.summary p > span', (l) => l.map((x) => { const box = x.getBoundingClientRect(); return [Math.round(box.left), Math.round(box.top)]; }));
+    assert.equal(new Set(heads.map(([x]) => x)).size, 1);
+    assert.equal(new Set(heads.map(([, y]) => y)).size, 5);
+  }
   await tab.close();
 });
 
@@ -195,4 +197,25 @@ browserTest('2章：増えたお知らせに点が付き、開くと消える', 
   await page.goto('news.html');
   assert.equal(await rows.count(), 0);
   assert.equal(await menu.isVisible(), false);
+});
+
+browserTest('2章：まとめは、小窓が文字に重なっている間は読んだことにならない', async (page) => {
+  const read = async () => (await flags(page)).includes('acro');
+  const open = async (spot) => {
+    await startBefore(page, 'acro', { linkAt: '10:20', spot });
+    await page.goto('board.html');
+    await page.waitForSelector('.summary');
+    await page.locator('.summary').scrollIntoViewIfNeeded();
+    const [pane, text] = [await page.locator('.pane').boundingBox(), await page.locator('.summary p').boundingBox()];
+    return [text.x - pane.x, text.y - pane.y, text.width];
+  };
+  const [dx, dy, width] = await open([0, 0]);
+  assert.ok(await read());
+  assert.ok(width < 500, String(width));
+
+  await open([dx + 20, dy]);
+  assert.ok(!(await read()));
+  // 同じ高さでも、文字の横へどければ読める
+  await dragPane(page, width + 20, 0);
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('aioi-univ.progress')).flags.includes('acro'));
 });

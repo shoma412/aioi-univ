@@ -25,8 +25,6 @@ function overlap(one, two) {
   return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 }
 
-const narrow = window.matchMedia('(max-width: 700px)');
-
 export function drawLower() {
   const main = document.querySelector('main');
   const under = h('div', {}, LOWER.map(post));
@@ -51,10 +49,10 @@ export function drawLower() {
         h('p', {}, SUMMARY.lines.map((line) => h('span', {}, line)))));
   };
 
-  // 狭い幅で、まとめの行がすべて画面に入ったら読んだとみなす
+  // まとめの行がすべて画面に入ったら読んだとみなす
   const checkRead = () => {
     const text = late.querySelector('.summary p');
-    if (!text || !narrow.matches || document.visibilityState !== 'visible' || overlap(pane, text)) return;
+    if (!text || document.visibilityState !== 'visible' || overlap(pane, text)) return;
     const box = text.getBoundingClientRect();
     if (box.top >= 0 && box.bottom <= window.innerHeight) mark('acro');
   };

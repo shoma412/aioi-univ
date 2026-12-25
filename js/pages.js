@@ -163,6 +163,7 @@ function newsDetail(id) {
     item.img && h('img', { class: 'photo', src: `img/${item.img}.jpg`, alt: '' }),
     body.map((p) => h('p', {}, p)),
     newsFoot(id),
+    !en && item.corner && h('p', { class: 'corner' }, item.corner),
   ] });
 }
 

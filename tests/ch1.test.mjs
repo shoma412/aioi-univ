@@ -36,7 +36,8 @@ browserTest('1章：画面のリンクだけで最後まで進める', async (pa
   await page.waitForSelector('h1:text("履修登録内容")');
   await page.click('.student a:has-text("時間割")');
   await page.waitForSelector('.timetable');
-  assert.equal(await page.locator('.timetable td a').count(), 14);
+  assert.equal(await page.locator('.timetable td:not(:empty)').count(), 14);
+  assert.deepEqual(await page.locator('.timetable td a').allTextContents(), ['観察実習']);
   assert.ok((await saved(page)).flags.includes('timetable'));
 });
 

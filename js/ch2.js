@@ -19,7 +19,7 @@ function timetable() {
   const days = ['月', '火', '水', '木', '金'];
   const cell = (day, slot) => {
     const s = mySubjects().find((x) => x.day === day && x.slot === slot);
-    return h('td', {}, s && h('a', { href: s.href ?? `subject.html?code=${s.code}` }, s.name));
+    return h('td', {}, s && (s.href ? h('a', { href: s.href }, s.name) : s.name));
   };
   return render({ title: '時間割', crumbs: [['学生生活', url('life')]], body: [
     h('h1', {}, '時間割（後期）'),

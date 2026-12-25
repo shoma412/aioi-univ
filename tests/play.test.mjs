@@ -46,19 +46,13 @@ async function play(page, context) {
   await (await opened).close();
   await setHidden(page, false);
   await page.waitForSelector('.record');
-  await page.setViewportSize({ width: 560, height: 900 });
-  // 幅を変えると小窓が重なることがあるので、上へどける
-  await drag(page, '.pane .bar', 0, -400);
   await page.locator('.summary').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(100);
-  await page.setViewportSize({ width: 1280, height: 900 });
+  // 経過時間は1秒ごとに記録されるので、読む間だけ止まる
+  await page.waitForTimeout(1200);
 
   // 3章
   await page.click('.nav a:has-text("学部・大学院")');
   await page.click('main a:has-text("共生科学部")');
-  await page.waitForSelector('.labs .last');
-  await page.keyboard.press('Control+a');
-  await page.waitForTimeout(100);
   await page.click('.labs .last');
   await page.waitForSelector('.portrait');
   await code('ともいき');

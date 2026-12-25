@@ -13,7 +13,7 @@ browserTest('3章：画面の操作だけで最後まで進める', async (page)
   await startBefore(page, 'lablink');
   await page.goto('kyosei.html');
   assert.equal(await page.locator('.labs li').last().textContent(), '対話支援研究室');
-  assert.equal(await page.locator('.labs .last').evaluate((e) => getComputedStyle(e).color), 'rgb(255, 255, 255)');
+  assert.equal(await page.locator('.labs .last').evaluate((e) => getComputedStyle(e).color), 'rgb(185, 193, 205)');
   await page.keyboard.press('Control+a');
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('aioi-univ.progress')).flags.includes('lablink'));
   await page.click('.labs .last');
@@ -156,4 +156,14 @@ browserTest('3章：資料の2ページ目が印刷用だと画面に出て、�
   await page.emulateMedia({ media: 'print' });
   assert.equal(await note.innerText(), '1 / 2');
   assert.equal(await page.locator('.sheet-2 .page').innerText(), '2 / 2');
+});
+
+browserTest('3章：お知らせの隅の文字は、1件だけに出る', async (page) => {
+  await startBefore(page, 'message');
+  await page.goto('news.html?id=102');
+  await page.waitForSelector('h1:text-is("もう一度、はじめまして")');
+  assert.equal(await page.textContent('.corner'), 'C+P');
+  await page.goto('news.html?id=100');
+  await page.waitForSelector('.news-nav');
+  assert.equal(await page.locator('.corner').count(), 0);
 });
