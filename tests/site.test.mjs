@@ -55,3 +55,26 @@ browserTest('共通：無いURLでも枠と画像が表示される', async (pag
     assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.band')).backgroundColor), 'rgb(23, 69, 107)');
   }
 });
+
+// 貼った先のサービスはJavaScriptを動かさないので、配信されるHTMLそのものを見る
+browserTest('共通：トップのURLを貼ったときの題名と写真', async (page) => {
+  await page.goto('');
+  const got = await page.evaluate(async () => {
+    const doc = new DOMParser().parseFromString(await (await fetch('./')).text(), 'text/html');
+    const meta = (name) => doc.querySelector(`meta[property="${name}"], meta[name="${name}"]`)?.content;
+    const root = meta('og:url');
+    const image = new Image();
+    image.src = meta('og:image').replace(root, './');
+    await image.decode();
+    return {
+      root, title: meta('og:title'), same: meta('og:title') === doc.title, image: meta('og:image'), card: meta('twitter:card'),
+      size: [meta('og:image:width'), meta('og:image:height')].map(Number), real: [image.naturalWidth, image.naturalHeight],
+    };
+  });
+  assert.equal(got.root, 'https://shoma412.github.io/aioi-univ/');
+  assert.equal(got.title, '藍生大学 公式サイト');
+  assert.ok(got.same);
+  assert.equal(got.image, `${got.root}img/hero.jpg`);
+  assert.equal(got.card, 'summary_large_image');
+  assert.deepEqual(got.size, got.real);
+});
