@@ -231,13 +231,13 @@ main [role='status'] { margin-top: 18px; }
 .end button { border: 1px solid #6b7485; background: none; color: inherit; padding: 8px 30px; font-size: 14px; letter-spacing: 2px; }
 .end button:hover { border-color: #c9d0da; }
 .end .mark { grid-area: 1 / 1; align-self: end; justify-self: center; color: #7d8798; font-size: 12px; letter-spacing: 4px; }
-.end > .last { grid-area: auto; position: absolute; inset: 0; display: grid; overflow: auto; margin: 0; padding: 24px; background: linear-gradient(rgba(255, 255, 255, .74), rgba(255, 255, 255, .82)), url(../img/hero.jpg) center 62% / cover #fff; color: var(--text); animation: appear 3s ease both; }
+.end > .last { grid-area: auto; position: absolute; inset: 0; display: grid; overflow: auto; margin: 0; padding: 24px; background: #fff; color: var(--text); animation: appear 3s ease both; }
 .end .last > div { margin: auto; }
-.end .last h1 { margin: 26px 0 30px; color: var(--main); font-family: 'Yu Mincho', 'MS PMincho', serif; font-size: 88px; line-height: 1.2; letter-spacing: 0; }
-.end .last .title { color: var(--main); font-size: 20px; letter-spacing: 6px; }
-.end .last .thanks { font-size: 15px; }
-.end .last button { border-color: var(--main); color: var(--main); }
-.end .last button:hover { background: rgba(255, 255, 255, .7); }
+.end .last h1 { margin: 34px 0 40px; color: var(--main); font-family: 'Yu Mincho', 'MS PMincho', serif; font-size: 88px; line-height: 1.2; letter-spacing: 0; }
+.end .last .title { color: var(--main); font-size: 15px; letter-spacing: 6px; }
+.end .last .thanks { font-size: 14px; }
+.end .last button { border: 0; padding: 4px 8px; color: var(--main); font-size: 13px; text-decoration: underline; text-underline-offset: 4px; }
+.end .last button:hover { color: var(--text); }
 @keyframes appear { from { opacity: 0; visibility: hidden; } to { opacity: 1; visibility: visible; } }
 @keyframes leave { to { opacity: 0; visibility: hidden; } }
 @keyframes pass { 0%, 100% { opacity: 0; } 25%, 55% { opacity: 1; } }

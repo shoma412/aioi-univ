@@ -94,6 +94,7 @@ browserTest('2周目：確定した後は、新しい学籍番号で時間割ま
   assert.match(await page.textContent('.end'), /^第8期　観察中前回　01:02:03今回　00:0\d:\d\d前回より早い。藍生大学 公式サイト完遊んでくれて、ありがとうございました。最初から遊ぶ$/);
   assert.equal(await page.locator('.end .leave').isVisible(), false);
   assert.deepEqual(await page.locator('.end .last').boundingBox(), { x: 0, y: 0, ...page.viewportSize() });
+  assert.deepEqual(await page.locator('.end .last').evaluate((e) => [getComputedStyle(e).backgroundImage, getComputedStyle(e).backgroundColor]), ['none', 'rgb(255, 255, 255)']);
   page.once('dialog', (d) => d.dismiss());
   await page.click('.end button');
   assert.equal((await saved(page)).term, 8);
