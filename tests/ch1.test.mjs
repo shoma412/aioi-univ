@@ -23,9 +23,12 @@ browserTest('1章：画面のリンクだけで最後まで進める', async (pa
   await openFromNews(page, '創立50周年記念誌を図書館に配架しました');
   assert.match(await page.textContent('main'), /1976年/);
   await openFromNews(page, '学部・学科の一覧を更新しました');
-  assert.match(await page.textContent('main'), /学科番号 07/);
+  const numbers = Object.fromEntries(await page.$$eval('.rows dt', (l) => l.map((x) => [x.nextElementSibling.textContent, x.textContent])));
   await openFromNews(page, '合格通知の再閲覧について');
-  assert.match(await page.textContent('main'), /受験番号 118/);
+  const letter = await page.$$eval('.letter p', (l) => l.map((x) => x.textContent));
+  assert.match(letter[0], /受験番号 118/);
+  // 合格通知の学科と、学科一覧の番号がつながる
+  assert.equal(numbers[letter[1]], '学科番号 07');
   await submit(page, ID);
   await page.waitForSelector('h1:text("履修登録内容")');
   assert.match(await page.textContent('.greet'), /ようこそ、日向 律 さん/);

@@ -8,6 +8,8 @@ import { has, isOpen, mark, skipTo } from './core/state.js';
 import { normalizeNumber } from './core/text.js';
 import { watch } from './core/trail.js';
 
+const COURSE = '共生科学部 社会共生学科';
+
 function login() {
   if (has('login')) return registered();
   const input = h('input', { type: 'text', id: 'student-id', placeholder: '00-00-000', autocomplete: 'off' });
@@ -45,7 +47,7 @@ function registered() {
   const list = [...mySubjects()].sort((a, b) => order.indexOf(a.day) - order.indexOf(b.day) || a.slot - b.slot);
   return render({ title: '履修登録内容', crumbs: [['学生生活', url('life')]], body: [
     h('h1', {}, '履修登録内容'),
-    h('p', {}, `日向 律　${term().id}　共生科学部 社会共生学科`),
+    h('p', {}, `日向 律　${term().id}　${COURSE}`),
     rows(list.map((s) => [`${s.day}${s.slot}`, h('a', { href: s.href ?? `subject.html?code=${s.code}` }, s.name)])),
     h('p', { class: 'notice' }, `確認期限：${term().limitDay}`),
   ] });
@@ -70,7 +72,7 @@ function faculty() {
     rows([
       ['学科番号 05', '共生科学部 人間社会学科'],
       ['学科番号 06', '情報科学部 情報科学科'],
-      [`学科番号 ${term().department}`, '共生科学部 社会共生学科'],
+      [`学科番号 ${term().department}`, COURSE],
     ]),
     h('div', { class: 'links' }, [['kyosei', '共生科学部'], ['joho', '情報科学部'], ['graduate', '大学院 総合研究科']]
       .map(([key, name]) => h('a', { href: url(key) }, `${name} →`))),
@@ -84,6 +86,7 @@ function notice() {
     h('div', { class: 'letter' },
       h('h2', {}, '合格通知書'),
       h('p', {}, '日向 律 様　受験番号 118'),
+      h('p', {}, COURSE),
       h('p', {}, '本学創立50周年の節目に、あなたをお迎えできることを嬉しく思います。'),
       h('p', {}, '今年こそ、良い一年になりますように。')),
   ] });
