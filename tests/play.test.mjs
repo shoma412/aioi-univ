@@ -86,11 +86,11 @@ async function play(page, context) {
   await page.goto(mine.replace('07-118', '06-118'));
   await code(initials.toLowerCase());
   await page.waitForFunction(() => document.querySelector('main').textContent.includes('森下さんへ。'));
-  await page.goto(mine);
+  await page.click('main .rows a:has-text("第7期の観察記録へ進む")');
   await page.waitForSelector('.question');
   const list = await page.$$eval('.rows dd p', (l) => l.map((x) => x.textContent));
   assert.equal(list.length, 6);
-  assert.deepEqual([list[0], list[2]], ['掲示板を1回開いた。', 'アドレスを4回書き換えた。']);
+  assert.deepEqual([list[0], list[2]], ['掲示板を1回開いた。', 'アドレスを3回書き換えた。']);
   assert.match(await page.textContent('main'), /経過時間00:0\d:\d\d他者の助言を参照0回/);
 }
 

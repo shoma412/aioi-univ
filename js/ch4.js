@@ -114,7 +114,7 @@ function addCard(area) {
 
 function oldRecord() {
   const last = h('div');
-  const showLast = () => last.replaceChildren(...lines(OLD_RECORD.last));
+  const showLast = () => last.replaceChildren(...lines(OLD_RECORD.last), h('a', { class: 'button', href: OWN }, OLD_RECORD.next));
   if (has('record6')) showLast();
   else last.append(lastForm(showLast));
   const content = { action: lines(OLD_RECORD.action), note: lines(OLD_RECORD.note), last };

@@ -85,6 +85,9 @@ browserTest('4章：画面の操作だけで最後まで進める', async (page)
   assert.ok((await flags(page)).includes('record6'));
   await page.reload();
   assert.match(await main(page), /森下さんへ。/);
+  await page.click('main .rows a');
+  await page.waitForSelector('.question');
+  assert.match(page.url(), /record\.html\?id=07-118$/);
 });
 
 browserTest('4章：前の段階が終わっていないと、直接開いても進めない', async (page) => {
