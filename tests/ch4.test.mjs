@@ -41,10 +41,19 @@ browserTest('4章：画面の操作だけで最後まで進める', async (page)
   await page.click('.menu button:has-text("観察する")');
   await page.waitForSelector('.guide');
   assert.match(page.url(), /record\.html\?id=07-118$/);
-  assert.match(await main(page), /現在も記録しています。[\s\S]*台紙は、一つ前の文書に添付しています/);
+  assert.match(await main(page), /現在も記録しています。[\s\S]*観察要項 第7号[\s\S]*台紙は、一つ前の号に添付しています。過去の号は、サイト内検索で開けます。/);
   assert.equal(await page.locator('.card-sheet').count(), 0);
 
-  await page.fill('.find input', '対支－２０２６－０６');
+  // 名前だけなら今の号が出る。前の号は出ない
+  await page.fill('.find input', '観察要項');
+  await page.click('.find button');
+  await page.waitForSelector('main .links a');
+  assert.deepEqual(await page.$$eval('main .links a', (l) => l.map((a) => a.textContent)), ['観察要項 第7号 →']);
+  await page.click('main .links a');
+  await page.waitForSelector('.guide');
+  assert.equal(await page.locator('.card-sheet').count(), 0);
+
+  await page.fill('.find input', '観察要項　第６号');
   await page.click('.find button');
   await page.waitForSelector('main .links a');
   assert.equal(await page.locator('main .links a').count(), 1);
@@ -106,7 +115,30 @@ browserTest('4章：前の段階が終わっていないと、直接開いても
   await page.goto('members.html');
   assert.match(await main(page), /学内のみ閲覧できます/);
   await startBefore(page, 'observe');
-  await page.goto('search.html?q=対支-2026-06');
+  for (const q of ['観察要項 第6号', '観察要項', '対支-2026-06']) {
+    await page.goto(`search.html?q=${encodeURIComponent(q)}`);
+    await page.waitForSelector('main h1');
+    assert.equal(await page.locator('main .links a').count(), 0, q);
+  }
+});
+
+browserTest('4章：前の号は、書き方が少し違っても見つかる', async (page) => {
+  const found = async (q) => {
+    await page.goto(`search.html?q=${encodeURIComponent(q)}`);
+    await page.waitForSelector('main h1');
+    return page.$$eval('main .links a', (l) => l.map((a) => a.textContent.replace(' →', '')));
+  };
+  const card = ['観察要項 第6号　添付資料 閲覧用台紙'];
+  for (const q of ['観察要項 第6号', '観察要項第６号', '観察要項6号', '観察要項 6', '観察要項 第六号', '第6号', '対支－２０２６－０６']) {
+    await startBefore(page, 'daishi');
+    assert.deepEqual(await found(q), card, q);
+    assert.ok((await flags(page)).includes('daishi'), q);
+  }
+  await startBefore(page, 'daishi');
+  for (const q of ['観察要項', '観察要項 第7号', '観察要項7号']) assert.deepEqual(await found(q), ['観察要項 第7号'], q);
+  for (const q of ['6', '第', '観察要項 第5号', '観察要項 第16号', '要項 第6号の台紙']) assert.ok(!(await found(q)).some((x) => x.includes('観察要項')), q);
+  assert.ok(!(await flags(page)).includes('daishi'));
+  await page.goto('search.html?lang=en&q=観察要項');
   assert.equal(await page.locator('main .links a').count(), 0);
 });
 

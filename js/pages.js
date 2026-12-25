@@ -15,7 +15,7 @@ import { misread, normalizeNumber } from './core/text.js';
 import { LAST_POST, POSTS } from './data/board.js';
 import { CATEGORIES } from './data/news.js';
 import { EN, JA } from './data/pages.js';
-import { CARD } from './data/record.js';
+import { CARD, GUIDE } from './data/record.js';
 import { FILES, TITLES } from './data/site.js';
 import { SUBJECTS } from './data/subjects.js';
 import { leftWord, wordBox } from './ending.js';
@@ -205,14 +205,23 @@ function searchItems() {
   ];
 }
 
+// 観察要項は、画面で見た後だけ見つかる。空白と「第」は省いてもよい
+function searchGuide(q) {
+  const words = normalizeNumber(q).replace(/\s/g, '');
+  const href = 'record.html?id=07-118';
+  if (CARD.words.test(words)) {
+    mark('daishi');
+    return [{ title: CARD.found, href }];
+  }
+  const short = (text) => text.replace(/[\s第]/g, '');
+  return short(words) && short(GUIDE.title).includes(short(words)) ? [{ title: GUIDE.title, href }] : [];
+}
+
 function searchPage() {
   const q = (params.get('q') ?? '').trim();
   const hit = search(searchItems(), q);
   if (!en) hit.push(...searchUnlisted(progress(), q).map((n) => ({ title: n.title, href: `news.html?id=${n.id}` })));
-  if (!en && normalizeNumber(q).replace(/\s/g, '') === CARD.no && isOpen('daishi')) {
-    mark('daishi');
-    hit.push({ title: CARD.found, href: 'record.html?id=07-118' });
-  }
+  if (!en && isOpen('daishi')) hit.push(...searchGuide(q));
   const title = t('検索結果', 'Search Results');
   const count = hit.length
     ? t(`「${q}」の検索結果：${hit.length}件`, `Results for "${q}": ${hit.length}`)

@@ -75,7 +75,7 @@ async function play(page, context) {
   await page.click('.menu button:has-text("観察する")');
   await page.waitForSelector('.guide');
   const mine = page.url();
-  await page.fill('.find input', '対支-2026-06');
+  await page.fill('.find input', '観察要項 第6号');
   await page.click('.find button');
   await page.click('main .links a');
   await page.waitForSelector('.card-sheet');
