@@ -6,6 +6,7 @@ import { read, write } from './store.js';
 
 const KEY = 'progress';
 const MEMORY = 'memory';
+const TRAIL = 'trail';
 
 export function progress() {
   return flow.cleanProgress(read(KEY));
@@ -53,6 +54,7 @@ export function restart(term = 7) {
   const last = progress();
   if (flow.has(last, 'record6')) updateMemory((m) => { m.laps += 1; m.last = last; });
   write(KEY, { ...flow.newProgress(), term });
+  write(TRAIL, null);
 }
 
 // 画面を見ている間だけ時間を進める

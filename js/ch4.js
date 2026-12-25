@@ -7,6 +7,7 @@ import { url } from './core/links.js';
 import { boot, lang, render } from './core/shell.js';
 import { countAddress, has, mark, progress } from './core/state.js';
 import { normalize, normalizeNumber } from './core/text.js';
+import { watch } from './core/trail.js';
 import { CARD, GUIDE, LAST_CODE, OLD_RECORD, RECORD_ITEMS } from './data/record.js';
 import { STUDENTS } from './data/roster.js';
 import { finalRecord, pastRecord } from './ending.js';
@@ -16,15 +17,19 @@ const lines = (list) => list.map((line) => h('p', {}, line));
 
 /* 学生名簿 */
 
+let trail;
+
 function members() {
   if (lang === 'en' || !has('message')) return genericPage('meibo');
-  return render({ title: '学生名簿', crumbs: [['学生生活', url('life')]], body: [
+  render({ title: '学生名簿', crumbs: [['学生生活', url('life')]], body: [
     h('h1', {}, '学生名簿'),
     h('table', { class: 'roster' },
       h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, '学籍番号'), h('th', { scope: 'col' }, '氏名'))),
       h('tbody', {}, STUDENTS.map(([no, name]) => h('tr', { oncontextmenu: no === '26-06-118' && openMenu },
         h('td', {}, no), h('td', {}, name))))),
   ] });
+  if (!has('observe')) trail = watch('members');
+  return undefined;
 }
 
 function openMenu(e) {
@@ -35,6 +40,7 @@ function openMenu(e) {
     item('詳細を表示'),
     has('fix') && item('観察する', () => {
       mark('observe');
+      trail?.keep();
       location.href = OWN;
     }));
   document.body.append(menu);

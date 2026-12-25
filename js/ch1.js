@@ -6,17 +6,20 @@ import { url } from './core/links.js';
 import { boot, lang, render } from './core/shell.js';
 import { has, isOpen, mark, skipTo } from './core/state.js';
 import { normalizeNumber } from './core/text.js';
+import { watch } from './core/trail.js';
 
 function login() {
   if (has('login')) return registered();
   const input = h('input', { type: 'text', id: 'student-id', placeholder: '00-00-000', autocomplete: 'off' });
   const error = h('p', { class: 'error', role: 'alert' });
+  let trail;
   const send = (e) => {
     e.preventDefault();
     const right = normalizeNumber(input.value) === term().id;
     if (right) skipTo('login');
     if (right && isOpen('login')) {
       mark('login');
+      trail.keep();
       registered();
       window.scrollTo(0, 0);
     } else {
@@ -24,7 +27,7 @@ function login() {
     }
   };
   input.addEventListener('input', () => { error.textContent = ''; });
-  return render({ title: '履修登録の確認', crumbs: [['学生生活', url('life')]], body: [
+  render({ title: '履修登録の確認', crumbs: [['学生生活', url('life')]], body: [
     h('h1', {}, '履修登録の確認'),
     h('p', { class: 'notice' }, `【重要】後期履修登録の確認期限は${term().limit}です。期限までに学籍番号を入力して確認してください。`),
     h('form', { class: 'panel', onsubmit: send },
@@ -33,6 +36,8 @@ function login() {
       h('div', { class: 'entry' }, input, h('button', {}, '確認する')),
       error),
   ] });
+  trail = watch('login');
+  return undefined;
 }
 
 function registered() {

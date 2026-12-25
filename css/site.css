@@ -209,6 +209,12 @@ main [role='status'] { margin-top: 18px; }
 .word .entry input { flex: 0 1 420px; }
 .word .post { border: 0; padding: 0; }
 
+/* 動きの再生 */
+.replay { position: relative; width: min(600px, 100%); overflow: hidden; border: 1px solid #9aa4b5; background: #fff; pointer-events: none; user-select: none; }
+.replay-label { font-size: 13px; color: var(--faint); }
+.replay-page { position: absolute; left: 0; top: 0; transform-origin: 0 0; filter: grayscale(.7); }
+.replay-pointer { position: absolute; left: 0; top: 0; }
+
 /* 最後の画面 */
 .end { position: fixed; inset: 0; z-index: 100; display: grid; overflow: auto; padding: 24px; background: #07090d; color: #c9d0da; letter-spacing: 2px; text-align: center; animation: appear 2s ease both; }
 .end.night { background: linear-gradient(rgba(5, 7, 11, .8), rgba(5, 7, 11, .86)), url(../img/night.jpg) center 62% / cover #07090d; }

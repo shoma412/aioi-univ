@@ -7,7 +7,8 @@ import { rows } from './core/generic.js';
 import { askRestart } from './core/shell.js';
 import { memory, progress, update, updateMemory } from './core/state.js';
 import { clock } from './core/time.js';
-import { CLOSED, PAST, QUESTION, REMARK, SHARE, WORD } from './data/ending.js';
+import { replay } from './core/trail.js';
+import { CLOSED, PAST, QUESTION, REMARK, SHARE, TRAIL, WORD } from './data/ending.js';
 import { LEFT_NOTE } from './data/term.js';
 
 // 実際に数えた値だけを並べる。0回のものは出さない
@@ -36,9 +37,10 @@ export function finalRecord() {
     const ok = await navigator.clipboard.writeText(text).then(() => true, () => false);
     shared.replaceChildren(h('p', {}, ok ? SHARE.done : SHARE.failed), h('pre', {}, text));
   };
+  const moves = replay();
   return [
     rows([['対象', '日向 律'], ['行動記録', actions(p).map((line) => h('p', {}, line))],
-      ['経過時間', time], ['他者の助言を参照', `${p.read.length}回`], ['備考', REMARK]]),
+      ...(moves ? [[TRAIL.title, moves]] : []), ['経過時間', time], ['他者の助言を参照', `${p.read.length}回`], ['備考', REMARK]]),
     button('この記録を共有する', share), shared,
     h('div', { class: 'question' }, QUESTION.map((line) => h('p', {}, line)),
       h('div', { class: 'choices' },
