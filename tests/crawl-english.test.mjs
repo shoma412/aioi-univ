@@ -18,6 +18,7 @@ browserTest('共通：英語版に日本語が混ざらない', async (page, con
   }, 'a:not([lang=ja])');
   assert.ok(done.size > 40, String(done.size));
   await page.click('a[lang=ja]');
+  await page.click('.opening button');
   await page.waitForSelector('.hero');
   assert.equal(await page.getAttribute('html', 'lang'), 'ja');
 });

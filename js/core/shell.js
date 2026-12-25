@@ -4,8 +4,11 @@ import { watchEmblem } from './devtool.js';
 import { dot, h, params, svg } from './dom.js';
 import { sleep } from './end.js';
 import { noise } from './garble.js';
+import { goalFor, goalMoves, isFresh } from './goal.js';
+import { term } from './lap.js';
 import { titleOf, url } from './links.js';
 import { unopenedNews } from './newsfeed.js';
+import { opening } from './opening.js';
 import { has, progress, restart, startClock } from './state.js';
 import { garbled } from './text.js';
 
@@ -21,8 +24,30 @@ const EMBLEM = `<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="tru
 
 const newsDot = dot();
 
+const goalBox = h('div', { class: 'wrap' });
+let goalNow;
+
+// 「重要」の欄。用件が替わったときだけ作り直す
+function showGoal(p) {
+  const goal = goalFor(p);
+  if (en || goal === goalNow) return;
+  goalNow = goal;
+  if (!goalMoves(p) && document.body.dataset.page !== 'home') {
+    goalBox.replaceChildren();
+    return;
+  }
+  const [before, after] = goal.text.split('{limit}');
+  // 今いるページへは案内しない
+  const href = goal.to && new URL(goal.to, document.baseURI).href !== location.href ? goal.to : null;
+  goalBox.replaceChildren(h(href ? 'a' : 'div', { class: 'alert', href }, h('strong', {}, '重要'),
+    h('span', {}, before, after !== undefined && [h('b', {}, `${term().limitDay}まで`), after]),
+    href && h('span', { class: 'go' }, goal.go)));
+}
+
 function showNew() {
-  newsDot.hidden = !unopenedNews(progress()).length;
+  const p = progress();
+  newsDot.hidden = !unopenedNews(p).length;
+  showGoal(p);
 }
 
 function band(english) {
@@ -95,7 +120,7 @@ export function render({ title, crumbs = [], english = 'home', body }) {
   document.title = title ? `${title}${t('｜', ' | ')}${site}` : t('藍生大学 公式サイト', 'Aioi University Official Site');
   const trail = [[t('ホーム', 'Home'), url('home', lang)], ...crumbs, [title]];
   document.getElementById('app').replaceChildren(
-    h('header', {}, band(english), brand(), nav(), studentMenu()),
+    h('header', {}, band(english), brand(), nav(), studentMenu(), goalBox),
     h('main', { class: title ? 'wrap' : 'home' },
       title && h('div', { class: 'crumbs' }, trail.map(([name, href], i) => [
         i > 0 && t(' ＞ ', ' > '), href ? h('a', { href }, name) : name])),
@@ -121,8 +146,12 @@ export function boot(pages) {
     sleep();
     return;
   }
-  pages[page]();
-  startClock(showNew);
-  // ほかのタブで変わったときに表示を合わせる
-  window.addEventListener('storage', showNew);
+  const run = () => {
+    pages[page]();
+    startClock(showNew);
+    // ほかのタブで変わったときに表示を合わせる
+    window.addEventListener('storage', showNew);
+  };
+  if (page === 'home' && !en && isFresh(progress())) opening(run);
+  else run();
 }

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { browserTest, startBefore } from './helper.mjs';
+import { browserTest, openSite, startBefore } from './helper.mjs';
 
 browserTest('共通：英語版の検索とお知らせも英語で動く', async (page) => {
   await page.goto('index.html?lang=en');
@@ -14,7 +14,7 @@ browserTest('共通：英語版の検索とお知らせも英語で動く', asyn
 });
 
 browserTest('共通：サイト内検索', async (page) => {
-  await page.goto('');
+  await openSite(page);
   await page.fill('.find input[name=q]', '図書館');
   await page.press('.find input[name=q]', 'Enter');
   await page.waitForSelector('h1:text("検索結果")');
@@ -79,7 +79,7 @@ browserTest('共通：トップのURLを貼ったときの題名と写真', asyn
 
 browserTest('共通：トップを開いてすぐ、最初の用件が見えて押せる', async (page) => {
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto('');
+  await openSite(page);
   const alert = page.locator('.alert');
   const box = await alert.boundingBox();
   assert.ok(box.y + box.height < 400, String(box.y));

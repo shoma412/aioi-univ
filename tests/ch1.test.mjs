@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { browserTest, saved, startFrom } from './helper.mjs';
+import { browserTest, openSite, saved, startFrom } from './helper.mjs';
 
 const ID = '26-07-118';
 const NOT_FOUND = '該当する記録は見つかりません。';
@@ -17,7 +17,7 @@ async function openFromNews(page, title) {
 }
 
 browserTest('1章：画面のリンクだけで最後まで進める', async (page) => {
-  await page.goto('');
+  await openSite(page);
   await page.click('.quick a:has-text("履修登録の確認")');
   await page.waitForSelector('#student-id');
   await openFromNews(page, '創立50周年記念誌を図書館に配架しました');
@@ -90,6 +90,7 @@ browserTest('1章：最初から遊ぶと、進み具合が消える', async (pa
 
 browserTest('1章：進まない時間が続くとお知らせが2段階で増え、開くと点が消える', async (page) => {
   await page.clock.install({ time: new Date('2026-12-24T10:00:00') });
+  await openSite(page);
   await page.goto('board.html');
   const posts = await page.locator('.post').count();
   const dot = page.locator('.nav .dot');

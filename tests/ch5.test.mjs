@@ -93,6 +93,7 @@ browserTest('5章：終わりの画面の後の掲示板', async (page) => {
   // 次の周には残らない
   page.once('dialog', (d) => d.accept());
   await page.click('#restart');
+  await page.click('.opening button');
   await page.waitForSelector('#hero');
   await page.goto('board.html');
   assert.ok((await posts()).every((x) => !x.includes('縺')));

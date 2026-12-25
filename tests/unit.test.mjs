@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { cleanProgress, has, isOpen, mark, newProgress, nextStep, passTo, STEP_IDS } from '../js/core/flow.js';
+import { goalFor, goalMoves, isFresh } from '../js/core/goal.js';
 import { HINT_AFTER, tick } from '../js/core/hints.js';
 import { cleanMemory } from '../js/core/memory.js';
 import { englishNewsFor, newsFor, openNews, searchUnlisted, unopenedNews } from '../js/core/newsfeed.js';
 import { search } from '../js/core/search.js';
 import { garbled, misread, normalize, normalizeNumber } from '../js/core/text.js';
 import { LAST_POST, LOWER, POSTS, SUMMARY } from '../js/data/board.js';
+import { GOALS } from '../js/data/goal.js';
 import { HINTS } from '../js/data/hints.js';
 import { MEALS } from '../js/data/campus.js';
 import { ADDED, CATEGORIES, NEWS } from '../js/data/news.js';
@@ -288,4 +290,30 @@ test('寄り道：利用履歴は、名簿にいる学生だけで新しい順',
 
 test('一般ページ：制作用の言葉が残っていない', () => {
   assert.doesNotMatch(JSON.stringify([JA, EN, NEWS]), /モック|本文は仮|this mock|placeholder/);
+});
+
+test('用件：段階が進むたびに、書いた順に替わる', () => {
+  const p = newProgress();
+  const seen = [goalFor(p)];
+  for (const id of STEP_IDS) {
+    mark(p, id);
+    const goal = goalFor(p);
+    if (goal !== seen.at(-1)) {
+      assert.equal(goal.after, id);
+      seen.push(goal);
+    }
+  }
+  assert.deepEqual(seen, GOALS);
+  // 最後に選んだ後と、後の学期では、最初の用件に戻る
+  for (const change of [{ ending: 'stay' }, { ending: 'done' }, { term: 8 }]) {
+    assert.equal(goalFor({ ...p, ...change }), GOALS[0]);
+    assert.equal(goalMoves({ ...p, ...change }), false);
+  }
+});
+
+test('始まりの画面：何も進んでいない最初の学期だけ、閉じるまで出す', () => {
+  assert.equal(isFresh(newProgress()), true);
+  assert.equal(isFresh({ ...newProgress(), once: ['opening'] }), false);
+  assert.equal(isFresh({ ...newProgress(), flags: ['history'] }), false);
+  assert.equal(isFresh({ ...newProgress(), term: 8 }), false);
 });

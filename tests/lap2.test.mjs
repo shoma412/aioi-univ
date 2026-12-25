@@ -8,6 +8,7 @@ const observes = (page) => page.locator('.timetable a:text-is("観察実習")').
 async function restart(page) {
   page.once('dialog', (d) => d.accept());
   await page.click('#restart');
+  await page.click('.opening button');
   await page.waitForSelector('#hero');
 }
 
@@ -109,6 +110,7 @@ browserTest('2周目：確定した後は、新しい学籍番号で時間割ま
   assert.equal((await saved(page)).term, 8);
   page.once('dialog', (d) => d.accept());
   await page.click('.end button');
+  await page.click('.opening button');
   await page.waitForSelector('#hero');
   assert.equal((await saved(page)).term, 7);
   assert.equal(await page.textContent('.visits'), '閲覧者数：1,977');

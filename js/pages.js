@@ -3,7 +3,7 @@ import { drawLower, linkOpened, post } from './board.js';
 import { h, params, svg } from './core/dom.js';
 import { noisy } from './core/garble.js';
 import { genericPage, notFound } from './core/generic.js';
-import { term, viewers } from './core/lap.js';
+import { viewers } from './core/lap.js';
 import { newsUrl, titleOf, url } from './core/links.js';
 import { openNews, searchUnlisted, unlistedFor } from './core/newsfeed.js';
 import { allNews, listTitle, newsFoot, newsTitle } from './core/newslist.js';
@@ -61,10 +61,6 @@ function home() {
     h('span', {}, h('strong', {}, name), h('small', {}, note)));
   return render({
     body: [
-      h('section', { class: 'wrap' },
-        h('a', { class: 'alert', href: url('rishu') }, h('strong', {}, '重要'),
-          h('span', {}, '在学生の方へ：後期の履修登録内容の確認は ', h('b', {}, `${term().limitDay}まで`), ' です。'),
-          h('span', { class: 'go' }, '履修登録の確認へ →'))),
       h('section', { class: 'wrap hero' },
         h('img', { id: 'hero', src: has('message') ? 'img/night.jpg' : 'img/hero.jpg', alt: '藍生大学の正門と並木道' }),
         h('div', {}, h('h1', {}, noisy('学び、つながり、未来へ。')), h('p', {}, noisy('藍生大学は、創立50周年を迎えました。')))),

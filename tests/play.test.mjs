@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { browserTest, drag, finishEnd, setHidden } from './helper.mjs';
+import { browserTest, drag, finishEnd, openSite, setHidden } from './helper.mjs';
 
 // 何もない状態から、画面の操作とアドレスの書き換えだけで最後の記録まで進む
 async function play(page, context) {
@@ -15,7 +15,7 @@ async function play(page, context) {
   };
 
   // 1章
-  await page.goto('');
+  await openSite(page);
   await news('創立50周年記念誌を図書館に配架しました');
   await heading('沿革');
   await news('学部・学科の一覧を更新しました');
@@ -125,6 +125,7 @@ browserTest('通し：保存できない環境でも、確定しない結末ま�
   await page.waitForSelector('.word .post');
   page.once('dialog', (d) => d.accept());
   await page.click('#restart');
+  await page.click('.opening button');
   await page.waitForSelector('#hero');
   await page.click('.student a:has-text("学生掲示板")');
   await page.waitForSelector('.left-note');

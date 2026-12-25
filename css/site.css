@@ -273,6 +273,13 @@ main [role='status'] { margin-top: 18px; }
 #restart { margin-left: auto; border: 0; background: none; color: #fff; padding: 2px 0; font-size: 11px; opacity: .75; }
 #restart:hover { text-decoration: underline; }
 
+/* 始まりの画面 */
+.opening { display: grid; place-content: center; min-height: 100vh; padding: 24px; font-size: 18px; line-height: 2.1; }
+.opening p { margin: 0; }
+.opening .aim { margin: 26px 0; padding: 12px 20px; background: var(--pale); font-size: 16px; }
+.opening .aim strong { margin-right: 16px; }
+.opening .note { margin-top: 26px; font-size: 13px; color: var(--sub); }
+
 /* 一瞬のずれ */
 .shake { overflow-x: clip; }
 .shake main > :nth-child(odd), .shake main tr:nth-child(3n), .shake .brand { transform: translateX(-16px); }

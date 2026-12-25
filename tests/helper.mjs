@@ -45,6 +45,13 @@ after(async () => {
 
 export const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('aioi-univ.progress')));
 
+// 何もない状態でトップを開き、始まりの画面を閉じる
+export async function openSite(page) {
+  await page.goto('');
+  await page.click('.opening button');
+  await page.waitForSelector('#hero');
+}
+
 // 指定した段階まで終わった状態から始める
 export async function startFrom(page, flags, more = {}) {
   await page.goto('index.html');
