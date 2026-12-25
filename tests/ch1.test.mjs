@@ -87,29 +87,47 @@ browserTest('1章：最初から遊ぶと、進み具合が消える', async (pa
   assert.deepEqual((await saved(page)).flags, []);
 });
 
-browserTest('1章：進まない時間が続くと投稿が1件増え、開くと未読が消える', async (page) => {
+browserTest('1章：進まない時間が続くとお知らせが2段階で増え、開くと点が消える', async (page) => {
   await page.clock.install({ time: new Date('2026-12-24T10:00:00') });
   await page.goto('board.html');
-  const before = await page.locator('.post').count();
-  const dot = page.locator('.student .dot');
+  const posts = await page.locator('.post').count();
+  const dot = page.locator('.nav .dot');
+  const rows = page.locator('.news-row:has(.dot) .title');
+  await page.clock.runFor(80 * 1000);
   assert.equal(await dot.isVisible(), false);
-  await page.clock.runFor(4 * 60 * 1000);
-  assert.equal(await dot.isVisible(), false);
-  await page.clock.runFor(60 * 1000);
+  await page.clock.runFor(20 * 1000);
   assert.equal(await dot.isVisible(), true);
-  await page.click('.student a:has-text("学生掲示板")');
-  await page.waitForSelector('.post');
-  assert.equal(await page.locator('.post').count(), before + 1);
-  assert.equal(await dot.isVisible(), false);
-  // 増えた投稿だけに点が付き、開き直すと消える
-  assert.equal(await page.locator('.post .dot').count(), 1);
-  assert.equal(await page.locator('.post').first().locator('.dot').count(), 1);
+  // 掲示板には増えない
   await page.reload();
   await page.waitForSelector('.post');
-  assert.equal(await page.locator('.post .dot').count(), 0);
-  assert.equal((await saved(page)).read.length, 1);
+  assert.equal(await page.locator('.post').count(), posts);
+
+  await page.click('.nav a:has-text("お知らせ")');
+  await page.waitForSelector('.news-find');
+  assert.deepEqual(await rows.allTextContents(), ['学籍番号をお忘れの方へ']);
+  await rows.click();
+  await page.waitForSelector('h1:text-is("学籍番号をお忘れの方へ")');
+  assert.equal(await dot.isVisible(), false);
+  assert.deepEqual((await saved(page)).read, ['c1']);
+
+  await page.clock.runFor(100 * 1000);
+  assert.equal(await dot.isVisible(), true);
+  await page.goto('index.html');
+  assert.deepEqual(await rows.allTextContents(), ['学籍番号の確認方法について']);
   await page.clock.runFor(10 * 60 * 1000);
-  assert.equal((await saved(page)).hints.length, 1);
+  assert.deepEqual((await saved(page)).hints, ['c1', 'c1-2']);
+  await page.goto('news.html?lang=en');
+  assert.equal(await page.locator('.news-row').count(), 20);
+});
+
+browserTest('1章：履修登録内容で押せる科目は、観察実習だけ', async (page) => {
+  await startFrom(page, ['history', 'faculty', 'notice', 'login']);
+  await page.goto('login.html');
+  await page.waitForSelector('.rows');
+  assert.equal(await page.locator('.rows > div').count(), 14);
+  assert.deepEqual(await page.$$eval('main .rows a', (l) => l.map((a) => a.textContent)), ['観察実習']);
+  await page.click('main .rows a');
+  await page.waitForSelector('text=この科目の詳細は準備中です。');
 });
 
 browserTest('1章：保存できない環境でも、同じタブで進められる', async (page, context) => {

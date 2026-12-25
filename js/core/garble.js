@@ -10,6 +10,6 @@ export const noisy = (text) => (noise() ? garbled(text) : text);
 
 // お知らせの一覧の題名。普通のお知らせだけを乱す
 export function noisyNews(item, title) {
-  const plain = !item.to && !item.after && !item.changed;
+  const plain = !item.to && !item.after && !item.before && !item.changed;
   return plain && (noise() === 2 || (noise() === 1 && item.id % 2 === 1)) ? garbled(title) : title;
 }

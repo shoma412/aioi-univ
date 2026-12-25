@@ -1,12 +1,12 @@
 // 掲示板の投稿と、小窓のある下の欄
-import { dot, h } from './core/dom.js';
+import { h } from './core/dom.js';
 import { draggable } from './core/drag.js';
 import { has, mark, progress, update } from './core/state.js';
 import { AWAY_TITLE, LOWER, LOWER_TITLE, NOTICE, RECORD, SUMMARY } from './data/board.js';
 
-export function post({ who, date, title, text, link, trace, fresh }) {
+export function post({ who, date, title, text, link, trace }) {
   return h('article', { class: 'post' },
-    h('div', { class: 'meta' }, [who, date, title].filter(Boolean).join('　'), fresh && dot()),
+    h('div', { class: 'meta' }, [who, date, title].filter(Boolean).join('　')),
     h('p', {}, text,
       link && h('a', { href: link[1], target: '_blank' }, link[0]),
       trace && h('span', { class: 'trace' }, trace)));

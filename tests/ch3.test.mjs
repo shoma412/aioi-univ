@@ -146,3 +146,14 @@ browserTest('3章：お知らせと英語版が変わる', async (page) => {
   await page.goto('page.html?p=lab_taiwa&lang=en');
   assert.match(await page.textContent('main'), /Current term7/);
 });
+
+browserTest('3章：資料の2ページ目が印刷用だと画面に出て、印刷には出ない', async (page) => {
+  await startBefore(page, 'message');
+  await page.goto('document.html');
+  const note = page.locator('.sheet-1 .page');
+  assert.equal(await note.innerText(), '1 / 2（2ページ目は印刷用）');
+  assert.equal(await page.locator('.sheet-2').isVisible(), false);
+  await page.emulateMedia({ media: 'print' });
+  assert.equal(await note.innerText(), '1 / 2');
+  assert.equal(await page.locator('.sheet-2 .page').innerText(), '2 / 2');
+});

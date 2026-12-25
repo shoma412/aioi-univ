@@ -1,6 +1,7 @@
 // 進み具合に合わせたお知らせの一覧
 import { ADDED, CHANGED, NEWS, UNLISTED } from '../data/news.js';
 import { has, shows } from './flow.js';
+import { postedHints, readHint, unreadHints } from './hints.js';
 import { normalize } from './text.js';
 
 const ready = (progress) => (item) => (item.term
@@ -8,16 +9,17 @@ const ready = (progress) => (item) => (item.term
   : shows(progress, item.after));
 
 export function newsFor(progress) {
-  return [...ADDED.filter(ready(progress)), ...change(CHANGED.filter(ready(progress)))];
+  return [...postedHints(progress), ...ADDED.filter(ready(progress)), ...change(CHANGED.filter(ready(progress)))];
 }
 
 // 増えたお知らせのうち、まだ開いていないもの。題名が変わるだけのものは数えない
 export function unopenedNews(progress) {
-  return ADDED.filter(ready(progress))
-    .filter((n) => !progress.opened.includes(String(n.id)) && !(n.step && has(progress, n.step)));
+  return [...unreadHints(progress), ...ADDED.filter(ready(progress))
+    .filter((n) => !progress.opened.includes(String(n.id)) && !(n.step && has(progress, n.step)))];
 }
 
 export function openNews(progress, id) {
+  readHint(progress, id);
   if (unopenedNews(progress).some((n) => String(n.id) === id)) progress.opened.push(id);
 }
 

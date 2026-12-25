@@ -25,9 +25,13 @@ function members() {
     h('h1', {}, '学生名簿'),
     h('table', { class: 'roster' },
       h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, '学籍番号'), h('th', { scope: 'col' }, '氏名'))),
-      h('tbody', {}, STUDENTS.map(([no, name]) => h('tr', { oncontextmenu: no === '26-06-118' && openMenu },
+      h('tbody', {}, STUDENTS.map(([no, name]) => h('tr', no === '26-06-118' && { class: 'own', oncontextmenu: openMenu, onclick: (e) => has('fix') && openMenu(e) },
         h('td', {}, no), h('td', {}, name))))),
   ] });
+  // 表示に直した後は、普通に押しても開ける
+  const ready = () => document.querySelector('.roster .own').classList.toggle('open', has('fix'));
+  ready();
+  window.addEventListener('record-items', ready);
   if (!has('observe')) trail = watch('members');
   return undefined;
 }

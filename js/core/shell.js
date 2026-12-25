@@ -4,7 +4,6 @@ import { watchEmblem } from './devtool.js';
 import { dot, h, params, svg } from './dom.js';
 import { sleep } from './end.js';
 import { noise } from './garble.js';
-import { unreadHints } from './hints.js';
 import { titleOf, url } from './links.js';
 import { unopenedNews } from './newsfeed.js';
 import { has, progress, restart, startClock } from './state.js';
@@ -21,18 +20,15 @@ const EMBLEM = `<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="tru
 </svg>`;
 
 const newsDot = dot();
-const boardDot = dot();
 
 function showNew() {
-  const p = progress();
-  newsDot.hidden = !unopenedNews(p).length;
-  boardDot.hidden = !unreadHints(p).length;
+  newsDot.hidden = !unopenedNews(progress()).length;
 }
 
-function band() {
+function band(english) {
   return h('div', { class: 'band' }, h('div', { class: 'wrap' },
     TOP.map(([key, ja, english]) => h('a', { href: url(key, lang) }, t(ja, english))),
-    en ? h('a', { href: url('home'), lang: 'ja' }, '日本語') : h('a', { href: url('home', 'en'), lang: 'en' }, 'English')));
+    en ? h('a', { href: url('home'), lang: 'ja' }, '日本語') : h('a', { href: url(english, 'en'), lang: 'en' }, 'English')));
 }
 
 function brand() {
@@ -65,7 +61,7 @@ function studentMenu() {
   return [
     login && h('div', { class: 'greet' }, h('div', { class: 'wrap' }, h('span', { id: 'greet' }, 'ようこそ'), '、日向 律 さん')),
     h('nav', { class: 'student' }, h('div', { class: 'wrap' },
-      keys.map((key) => h('a', { href: url(key) }, titleOf(key), key === 'board' && boardDot)))),
+      keys.map((key) => h('a', { href: url(key) }, titleOf(key))))),
   ];
 }
 
@@ -92,14 +88,14 @@ export function askRestart() {
   location.href = url('home', lang);
 }
 
-// crumbs は [題名, URL] の並び。URLがないものは文字だけになる
-export function render({ title, crumbs = [], body }) {
+// crumbs は [題名, URL] の並び。URLがないものは文字だけになる。english は英語版の行き先
+export function render({ title, crumbs = [], english = 'home', body }) {
   document.documentElement.lang = lang;
   const site = t('藍生大学', 'Aioi University');
   document.title = title ? `${title}${t('｜', ' | ')}${site}` : t('藍生大学 公式サイト', 'Aioi University Official Site');
   const trail = [[t('ホーム', 'Home'), url('home', lang)], ...crumbs, [title]];
   document.getElementById('app').replaceChildren(
-    h('header', {}, band(), brand(), nav(), studentMenu()),
+    h('header', {}, band(english), brand(), nav(), studentMenu()),
     h('main', { class: title ? 'wrap' : 'home' },
       title && h('div', { class: 'crumbs' }, trail.map(([name, href], i) => [
         i > 0 && t(' ＞ ', ' > '), href ? h('a', { href }, name) : name])),

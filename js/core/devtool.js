@@ -31,7 +31,7 @@ function openTool() {
       const on = shown.includes(id);
       return h('div', { class: 'row' }, h('span', {}, name),
         h('button', { type: 'button', 'aria-pressed': String(on), onclick: () => flip(id) }, on ? '表示' : '非表示 ▼'));
-    }));
+    }), ...(shown.length === RECORD_ITEMS.length ? [h('div', { class: 'to' }, '反映先：学生名簿')] : []));
   };
   const flip = (id) => {
     update((p) => { p.shown = p.shown.includes(id) ? p.shown.filter((x) => x !== id) : [...p.shown, id]; });

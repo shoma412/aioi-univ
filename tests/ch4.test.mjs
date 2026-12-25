@@ -159,3 +159,43 @@ browserTest('4章：お知らせが変わる', async (page) => {
   assert.match(text, /^1976\.12\.24お知らせ創立50周年記念誌を、まだ読んでいない方へ12\.24学生生活学生相談窓口は、今日も開いています/);
   assert.match(text, /眠れない日が続いている方へ/);
 });
+
+browserTest('4章：表示に直すと反映先が出て、名簿の行を普通に押しても開ける', async (page) => {
+  await startBefore(page, 'fix');
+  await page.goto('members.html');
+  const row = page.locator('.roster tr:has-text("26-06-118")');
+  await row.click();
+  assert.equal(await page.locator('.menu').count(), 0);
+  // 名簿を開いたまま直しても、その場で押せるようになる
+  await tap(page, 3);
+  for (let i = 0; i < 3; i += 1) {
+    assert.doesNotMatch(await page.textContent('.devtool'), /反映先|false/);
+    await page.locator('.devtool .row button').nth(i).click();
+  }
+  assert.match(await page.textContent('.devtool'), /反映先：学生名簿$/);
+  await page.click('.devtool [aria-label="閉じる"]');
+  await row.click();
+  await page.click('.menu button:has-text("観察する")');
+  await page.waitForSelector('.guide');
+  assert.match(page.url(), /record\.html\?id=07-118$/);
+});
+
+browserTest('4章：研究室のページのEnglishは、英語版の研究室へ進む', async (page) => {
+  await startBefore(page, 'record6', { shown: ALL });
+  await page.goto('record.html?id=06-118');
+  assert.match(await main(page), /研究室のページを英語で読み返し、文の最初の文字を拾う。/);
+  await page.goto('lab.html');
+  await page.click('.band a:has-text("English")');
+  await page.waitForSelector('h1:text-is("Dialogue Support Laboratory")');
+  assert.equal(await page.$$eval('main > p', (l) => l.map((x) => x.textContent[0]).join('')), 'CHOOSE');
+  await page.goto('kyosei.html');
+  await page.click('.band a:has-text("English")');
+  await page.waitForSelector('h1:text("Learn, connect")');
+});
+
+browserTest('4章：増えたお知らせの題名は、文字が乱れる段階でも読める', async (page) => {
+  await startBefore(page, 'record6', { hints: ['c4c', 'c4c-2'] });
+  await page.goto('news.html');
+  assert.deepEqual(await page.$$eval('.news-row:has(.dot) .title', (l) => l.slice(0, 2).map((x) => x.textContent)),
+    ['一つ前の観察記録の開き方について', '観察記録のアドレスについて']);
+});

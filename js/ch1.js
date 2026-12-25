@@ -52,7 +52,7 @@ function registered() {
     h('p', {}, `日向 律　${term().id}　${COURSE}`),
     progress().term === 7 && h('p', {}, '詳細を準備中の科目：',
       h('a', { href: first.href }, `${first.name}（${pending().map((s) => `${s.day}${s.slot}`).join('・')}）`)),
-    rows(list.map((s) => [`${s.day}${s.slot}`, h('a', { href: s.href ?? `subject.html?code=${s.code}` }, s.name)])),
+    rows(list.map((s) => [`${s.day}${s.slot}`, s.href ? h('a', { href: s.href }, s.name) : s.name])),
     h('p', { class: 'notice' }, `確認期限：${term().limitDay}`),
   ] });
 }

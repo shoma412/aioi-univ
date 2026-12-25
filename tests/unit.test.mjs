@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { cleanProgress, has, isOpen, mark, newProgress, nextStep, passTo, STEP_IDS } from '../js/core/flow.js';
-import { HINT_AFTER, readHints, tick, unreadHints } from '../js/core/hints.js';
+import { HINT_AFTER, tick } from '../js/core/hints.js';
 import { cleanMemory } from '../js/core/memory.js';
 import { englishNewsFor, newsFor, openNews, searchUnlisted, unopenedNews } from '../js/core/newsfeed.js';
 import { search } from '../js/core/search.js';
@@ -58,31 +58,65 @@ test('入力：全角、空白、ハイフンに似た記号をそろえる', ()
   }
 });
 
-test('増える投稿：約4～5分で1件だけ増え、読むと未読が消える', () => {
-  assert.ok(HINT_AFTER >= 4 * 60000 && HINT_AFTER <= 5 * 60000);
+const before = (id) => ({ ...newProgress(), flags: STEP_IDS.slice(0, STEP_IDS.indexOf(id)) });
+
+test('増えるお知らせ：1分30秒で1件目、さらに1分30秒で2件目が増え、開くと新着から消える', () => {
+  assert.equal(HINT_AFTER, 90_000);
   const p = newProgress();
   tick(p, HINT_AFTER - 1);
-  assert.equal(p.hints.length, 0);
+  assert.deepEqual(p.hints, []);
   tick(p, 1);
-  tick(p, HINT_AFTER * 3);
-  assert.equal(p.hints.length, 1);
-  assert.deepEqual(unreadHints(p), p.hints);
-  readHints(p);
-  assert.deepEqual(unreadHints(p), []);
-  assert.equal(p.read.length, 1);
+  assert.deepEqual(p.hints, ['c1']);
+  tick(p, HINT_AFTER - 1);
+  assert.deepEqual(p.hints, ['c1']);
+  tick(p, 1);
+  tick(p, HINT_AFTER * 5);
+  assert.deepEqual(p.hints, ['c1', 'c1-2']);
+  assert.deepEqual(newsFor(p).slice(0, 3).map((n) => n.id), ['c1-2', 'c1', NEWS[0].id]);
+  assert.deepEqual(unopenedNews(p).map((n) => n.id), ['c1-2', 'c1']);
+  for (const id of ['c1', 'c1', 'c2', 'x']) openNews(p, id);
+  assert.deepEqual([p.read, p.opened], [['c1'], []]);
+  assert.deepEqual(unopenedNews(p).map((n) => n.id), ['c1-2']);
 });
 
-test('増える投稿：名簿の操作で止まったときにも1件増える', () => {
-  const p = { ...newProgress(), flags: STEP_IDS.slice(0, STEP_IDS.indexOf('observe')) };
-  tick(p, HINT_AFTER);
-  assert.deepEqual(p.hints, ['c4a']);
-});
-
-test('増える投稿：名簿が開けるまでに止まったときにも1件増える', () => {
-  for (const id of ['timetable', 'office', 'roster']) {
-    const p = { ...newProgress(), flags: STEP_IDS.slice(0, STEP_IDS.indexOf(id)) };
+test('増えるお知らせ：どの段階にも、1件目と2件目がある', () => {
+  for (const id of STEP_IDS) {
+    const p = before(id);
     tick(p, HINT_AFTER);
-    assert.deepEqual(p.hints, ['c2'], id);
+    assert.equal(p.hints.length, 1, id);
+    tick(p, HINT_AFTER);
+    assert.equal(p.hints.length, 2, id);
+    assert.deepEqual(p.hints.map((x) => HINTS.find((y) => y.id === x).before.includes(id)), [true, true], id);
+  }
+});
+
+test('増えるお知らせ：先へ進むと、待ち時間は数え直す', () => {
+  const p = before('window');
+  tick(p, HINT_AFTER - 1);
+  mark(p, 'window');
+  tick(p, HINT_AFTER - 1);
+  assert.deepEqual(p.hints, []);
+  tick(p, 1);
+  assert.deepEqual(p.hints, ['c2b']);
+});
+
+test('増えるお知らせ：すべて終わった後は、最後に選ぶまで増える', () => {
+  const p = { ...newProgress(), flags: [...STEP_IDS] };
+  tick(p, HINT_AFTER * 2);
+  assert.deepEqual([p.hints, p.active], [['c5', 'c5-2'], 0]);
+  const chosen = { ...newProgress(), flags: [...STEP_IDS], ending: 'stay' };
+  tick(chosen, HINT_AFTER * 2);
+  assert.deepEqual([chosen.hints, chosen.idle], [[], 0]);
+});
+
+test('増えるお知らせ：番号と題名は重ならず、分類と長さは普通のお知らせと同じ', () => {
+  const all = [...HINTS, ...ADDED, ...NEWS];
+  assert.equal(new Set(all.map((n) => String(n.id))).size, all.length);
+  assert.equal(new Set(all.map((n) => n.title)).size, all.length);
+  for (const n of HINTS) {
+    assert.ok([...n.title].length <= 40, n.title);
+    assert.ok(CATEGORIES.some(([ja]) => ja === n.cat), n.cat);
+    assert.ok(n.body.length > 0 && n.date === '12.24', n.title);
   }
 });
 
@@ -113,17 +147,6 @@ test('進行：前の段階をまとめて終わらせる', () => {
   const later = { ...newProgress(), term: 8 };
   passTo(later, 'roster');
   assert.deepEqual(later.flags, []);
-});
-
-test('増える投稿：文章のない段階では何も増えない', () => {
-  const quiet = STEP_IDS.filter((id) => !HINTS.some((x) => x.before.includes(id)));
-  assert.ok(quiet.includes('record6'));
-  for (const id of quiet) {
-    const p = newProgress();
-    p.flags = STEP_IDS.slice(0, STEP_IDS.indexOf(id));
-    tick(p, HINT_AFTER * 2);
-    assert.equal(p.hints.length, 0, id);
-  }
 });
 
 test('経過時間：最後の段階の後は進まない', () => {

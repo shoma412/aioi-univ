@@ -65,7 +65,7 @@ function codeForm({ lead, hint, wrong, code, done }) {
 function lab() {
   if (lang === 'en' || !has('lablink')) return denied();
   const other = h('img', { class: 'other', src: 'img/prof_b.jpg', alt: '' });
-  render({ title: LAB.name, crumbs: [['学部・大学院', url('faculty')], ['共生科学部', url('kyosei')]], body: [
+  render({ title: LAB.name, english: 'lab_taiwa', crumbs: [['学部・大学院', url('faculty')], ['共生科学部', url('kyosei')]], body: [
     h('h1', {}, LAB.name),
     h('div', { class: 'greeting' },
       h('div', { class: 'portrait' }, h('img', { src: 'img/prof_a.jpg', alt: LAB.professor }), other),
@@ -103,7 +103,7 @@ function publicDocument() {
   const section = ([no, name, text]) => h('p', {}, h('strong', {}, `${no}. ${name}`), `　${text}`);
   const sheet = (list, n) => h('div', { class: `sheet sheet-${n}` },
     n === 1 && [h('div', { class: 'no' }, DOCUMENT.no), h('h1', {}, DOCUMENT.title)],
-    list.map(section), h('div', { class: 'page' }, `${n} / ${DOCUMENT.pages.length}`));
+    list.map(section), h('div', { class: 'page' }, `${n} / ${DOCUMENT.pages.length}`, n === 1 && h('span', { class: 'screen' }, DOCUMENT.more)));
   const viewers = h('p', { class: 'viewers' }, `閲覧者数：${seenBefore('viewers') ? 2 : 0}`);
   const note = h('div', { class: 'reply', role: 'status' });
   const showNote = () => note.replaceChildren(...DOCUMENT.reply.map((line) => h('p', {}, line)));

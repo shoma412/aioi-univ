@@ -3,7 +3,6 @@ import { drawLower, linkOpened, post } from './board.js';
 import { h, params, svg } from './core/dom.js';
 import { noisy } from './core/garble.js';
 import { genericPage, notFound } from './core/generic.js';
-import { postedHints, readHints, unreadHints } from './core/hints.js';
 import { term, viewers } from './core/lap.js';
 import { newsUrl, titleOf, url } from './core/links.js';
 import { openNews, searchUnlisted, unlistedFor } from './core/newsfeed.js';
@@ -171,18 +170,13 @@ function newsDetail(id) {
 
 function board() {
   if (en) return genericPage('board');
-  const fresh = unreadHints(progress());
-  update((p) => {
-    readHints(p);
-    if (!isReload()) p.count.board += 1;
-  });
+  if (!isReload()) update((p) => { p.count.board += 1; });
   const last = progress().ending && progress().posted;
   const shown = (x) => post(last && x.fades ? { ...x, text: misread(x.text.replace(/。$/, '')) } : x);
   render({ title: '学生掲示板', body: [
     h('h1', {}, '学生掲示板'),
     progress().ending ? wordBox() : leftWord(),
     last && post(LAST_POST),
-    postedHints(progress()).reverse().map((x) => post({ ...x, date: '12.24', fresh: fresh.includes(x.id) })),
     POSTS.filter((x) => !x.after || shows(x.after)).map(shown),
   ] });
   if (shows('login')) drawLower();
